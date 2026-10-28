@@ -1,0 +1,4 @@
+#!/bin/sh
+
+bl=/sys/class/backlight/amdgpu_bl0/brightness
+[ -f "$bl" ] && printf "☀ %s" "$(cat "$bl")" || printf "☀ N/A"

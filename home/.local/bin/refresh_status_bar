@@ -1,0 +1,3 @@
+#!/bin/sh
+# Anchored so this does not also signal the shell that invoked it.
+exec pkill -USR1 -f "^[^ ]*sh [^ ]*/status_bar$"

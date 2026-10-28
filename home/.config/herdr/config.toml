@@ -1,0 +1,56 @@
+onboarding = false
+
+[session]
+resume_agents_on_restore = true
+
+[ui.toast]
+delivery = "system"
+
+[experimental]
+pane_history = false
+
+[keys]
+next_agent = "prefix+w"
+prefix = "ctrl+w"
+detach = "prefix+d"
+close_pane = ["prefix+q", "prefix+x"]
+split_vertical = "prefix+v"
+split_horizontal = ["prefix+s", "prefix+minus"]
+zoom = ["prefix+o", "prefix+z"]
+last_pane = "prefix+p"
+cycle_pane_next = "prefix+tab"
+workspace_picker = "prefix+shift+s"
+settings = "prefix+comma"
+new_tab = ["ctrl+t", "prefix+c"]
+next_tab = ["ctrl+tab", "prefix+t", "prefix+n"]
+previous_tab = ["ctrl+shift+tab", "prefix+shift+t"]
+edit_scrollback = ["prefix+e", "prefix+["]
+
+navigate_workspace_up = ["up", "ctrl+p"]
+navigate_workspace_down = ["down", "ctrl+n"]
+
+[[keys.command]]
+key = "ctrl+h"
+type = "shell"
+command = "/home/saedx1/.config/herdr/nav.sh left ctrl+h"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "shell"
+command = "/home/saedx1/.config/herdr/nav.sh down ctrl+j"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "shell"
+command = "/home/saedx1/.config/herdr/nav.sh up ctrl+k"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "shell"
+command = "/home/saedx1/.config/herdr/nav.sh right ctrl+l"
+
+[theme]
+name = "terminal"
+
+[ui]
+accent = "#0A84FF"

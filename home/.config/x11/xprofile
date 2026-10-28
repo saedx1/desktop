@@ -1,0 +1,17 @@
+$HOME/.fehbg
+
+status_bar &
+dunst &
+echo 2 | sudo tee /sys/module/hid_apple/parameters/fnmode
+numlockx &
+picom --corner-radius 10 &
+sudo ntpd -gq &
+sxhkd &
+xset r rate 300 70 &
+
+pulseaudio --daemonize
+
+xrandr --newmode "1504x1000_60.00"  124.25  1504 1592 1752 2000  1000 1003 1013 1038 -hsync +vsyn
+xrandr --addmode DP-3-1 1504x1000_60.00
+
+. $HOME/.screenlayout/main.sh

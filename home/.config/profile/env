@@ -1,0 +1,20 @@
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+
+export XINITRC="${XDG_CONFIG_HOME}/x11/xinitrc"
+export ZDOTDIR="${XDG_CONFIG_HOME}/zsh"
+export HISTFILE="${XDG_DATA_HOME}/history"
+export DOTNET_ROOT=$HOME/.dotnet
+
+export PATH=$HOME/scripts:$PATH
+export PATH=$HOME/.local/bin:$PATH
+export PATH=$DOTNET_ROOT:$PATH
+export PATH=$HOME/go/bin:$PATH
+
+export EDITOR="nvim"
+export TERMINAL="st"
+export BROWSER="google-chrome-stable"
+
+export FZF_DEFAULT_COMMAND='fd --type f --strip-cwd-prefix -H'
+export AWS_PAGER=

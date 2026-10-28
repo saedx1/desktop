@@ -1,0 +1,11 @@
+#!/bin/sh
+# Link state from sysfs + the default route, so no pinging every cycle.
+
+dev=$(ip route show default 2>/dev/null | awk '/^default/ {print $5; exit}')
+[ -z "$dev" ] && { printf "\005󰖪"; exit 0; }
+
+case "$dev" in
+    w*)         printf "\003󰖩" ;;
+    tailscale*) printf "\003󰌾" ;;
+    *)          printf "\003󰈀" ;;
+esac

@@ -1,0 +1,64 @@
+#!/bin/sh
+
+BAT=$(echo /sys/class/power_supply/BAT*)
+[ -d "$BAT" ] || { printf "󰂑 N/A"; exit 0; }
+
+CHARGE=$(cat "$BAT/capacity")
+STATUS=$(cat "$BAT/status")
+WARNED="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_battery_warned"
+WARN_EVERY=600
+
+eta=""
+if [ -r "$BAT/power_now" ] && [ -r "$BAT/energy_now" ]; then
+    p=$(cat "$BAT/power_now")
+    if [ "$p" -gt 0 ]; then
+        case "$STATUS" in
+            Discharging) e=$(cat "$BAT/energy_now") ;;
+            Charging)    e=$(( $(cat "$BAT/energy_full") - $(cat "$BAT/energy_now") )) ;;
+            *)           e=0 ;;
+        esac
+        [ "$e" -gt 0 ] && eta=$(awk -v e="$e" -v p="$p" \
+            'BEGIN {m=e/p*60; if (m < 60) printf " %dm", m; else printf " %dh%02dm", m/60, m%60}')
+    fi
+fi
+
+case "$STATUS" in
+    Charging) printf "\003󰂄\004 %s%%" "$CHARGE" ;;
+    Full)     printf "\003󰁹\004 %s%%" "$CHARGE" ;;
+    *)
+        case $((CHARGE / 10)) in
+            0) icon="󰂎" ;;
+            1) icon="󰁺" ;;
+            2) icon="󰁻" ;;
+            3) icon="󰁼" ;;
+            4) icon="󰁽" ;;
+            5) icon="󰁾" ;;
+            6) icon="󰁿" ;;
+            7) icon="󰂀" ;;
+            8) icon="󰂁" ;;
+            9) icon="󰂂" ;;
+            *) icon="󰁹" ;;
+        esac
+        if [ "$CHARGE" -le 20 ]; then
+            printf "\005%s %s%%" "$icon" "$CHARGE"
+        else
+            printf "\003%s\004 %s%%" "$icon" "$CHARGE"
+        fi
+        ;;
+esac
+
+[ "$STATUS" = "Discharging" ] || { rm -f "$WARNED"; exit 0; }
+
+if [ "$CHARGE" -le 3 ]; then
+    notify-send -u critical 'SLEEPING' "Battery at ${CHARGE}%! Going to sleep."
+    sleep_pc 2>/dev/null &
+elif [ "$CHARGE" -lt 20 ]; then
+    # one nag per WARN_EVERY seconds, not one per redraw
+    now=$(date +%s)
+    last=0
+    [ -r "$WARNED" ] && last=$(cat "$WARNED")
+    if [ $((now - last)) -ge "$WARN_EVERY" ]; then
+        printf "%s" "$now" > "$WARNED"
+        notify-send -u critical -a Power "Battery ${CHARGE}%" "Plug in the charger.${eta:+ About${eta} left.}"
+    fi
+fi

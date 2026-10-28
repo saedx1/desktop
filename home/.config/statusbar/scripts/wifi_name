@@ -1,0 +1,4 @@
+#!/bin/sh
+
+ssid=$(iwgetid -r 2>/dev/null)
+printf "📶 %s" "${ssid:-Disconnected}"

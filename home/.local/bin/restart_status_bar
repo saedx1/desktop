@@ -1,0 +1,4 @@
+#!/bin/sh
+# Anchored so this does not also kill the shell that invoked it.
+pkill -f "^[^ ]*sh [^ ]*/status_bar$"
+setsid status_bar >/dev/null 2>&1 &

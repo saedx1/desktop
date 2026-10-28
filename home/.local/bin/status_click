@@ -1,0 +1,9 @@
+#!/bin/sh
+# dwm calls this with the clicked status block number and mouse button.
+
+name=$(sed -n "${1}p" "${XDG_RUNTIME_DIR:-/tmp}/statusbar_blocks")
+for dir in statusbar-local statusbar; do
+    click="${XDG_CONFIG_HOME:-$HOME/.config}/$dir/clicks/$name"
+    [ -x "$click" ] && exec "$click" "$2"
+done
+exit 0

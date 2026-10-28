@@ -1,0 +1,5 @@
+#!/bin/sh
+
+n=$(pacman -Qu 2>/dev/null | wc -l)
+m=$(yay -Qu 2>/dev/null | wc -l)
+printf "📦 %s+%s" "$n" "$m"

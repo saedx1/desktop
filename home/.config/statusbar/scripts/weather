@@ -1,0 +1,38 @@
+#!/bin/sh
+
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_weather"
+MAX_AGE=1800
+
+if [ -f "$CACHE" ]; then
+    age=$(( $(date +%s) - $(stat -c %Y "$CACHE") ))
+    if [ "$age" -lt "$MAX_AGE" ]; then
+        cat "$CACHE"
+        exit 0
+    fi
+fi
+
+result=$(curl -sf "wttr.in/?format=%C+%t&m" 2>/dev/null) || { [ -f "$CACHE" ] && cat "$CACHE"; exit 0; }
+
+condition=$(echo "$result" | sed 's/ [+-].*//')
+temp=$(echo "$result" | grep -o '[+-].*')
+
+case "$condition" in
+    "Sunny"|"Clear")                  icon="󰖙" ;;
+    "Partly cloudy"|"Partly Cloudy")  icon="󰖕" ;;
+    "Cloudy")                         icon="󰖐" ;;
+    "Overcast")                       icon="󰖐" ;;
+    "Mist"|"Fog"|"Freezing fog")      icon="󰖑" ;;
+    *"thunder"*|*"Thunder"*)          icon="󰖓" ;;
+    *"snow"*|*"Snow"*|*"Blizzard"*)   icon="󰖘" ;;
+    *"sleet"*|*"Sleet"*|*"ice"*|*"Ice"*) icon="󰖖" ;;
+    *"drizzle"*|*"Drizzle"*|*"Light rain"*|*"light rain"*|*"Patchy rain"*|*"patchy rain"*) icon="󰖗" ;;
+    *"rain"*|*"Rain"*)                icon="󰖖" ;;
+    *"shower"*|*"Shower"*)            icon="󰖖" ;;
+    *)                                icon="󰔏" ;;
+esac
+
+output="$icon $temp"
+
+mkdir -p "$(dirname "$CACHE")"
+printf "%s" "$output" > "$CACHE"
+printf "%s" "$output"

@@ -1,0 +1,53 @@
+#!/bin/sh
+# Builds the dwm status line from ~/.config/statusbar plus per-machine blocks in ~/.config/statusbar-local.
+
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar"
+LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local"
+TIMEOUT=5
+INTERVAL=15
+SEP="  "
+BLOCKS="${XDG_RUNTIME_DIR:-/tmp}/statusbar_blocks"
+mark=$(printf '\001')
+split=$(printf '\002')
+
+trap 'kill "$sleeper" 2>/dev/null' USR1
+trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM INT
+
+order() {
+    while IFS= read -r f; do
+        case "$f" in
+            @*) cat "$LOCAL/${f#@}" 2>/dev/null ;;
+            *) printf '%s\n' "$f" ;;
+        esac
+    done < "$CFG/order"
+}
+
+draw() {
+    var="" sep="" names=""
+    while IFS= read -r f; do
+        case "$f" in
+            ''|\#*) continue ;;
+            ---) var="${var}${split}"; sep=""; continue ;;
+        esac
+        script="$LOCAL/scripts/$f"
+        [ -x "$script" ] || script="$CFG/scripts/$f"
+        [ -x "$script" ] || continue
+        out=$(timeout "$TIMEOUT" "$script" 2>/dev/null)
+        [ -z "$out" ] && continue
+        var="${var}${sep}${mark}${out}"
+        names="${names}${f}
+"
+        sep="$SEP"
+    done <<END
+$(order)
+END
+    printf "%s" "$names" > "$BLOCKS"
+    xsetroot -name "${var}  "
+}
+
+while :; do
+    draw
+    sleep "$INTERVAL" &
+    sleeper=$!
+    wait "$sleeper" 2>/dev/null
+done

@@ -1,0 +1,3 @@
+#!/bin/sh
+
+[ "$1" = 1 ] && notify-send -a Status "Prayer times" "$(salah_times)"

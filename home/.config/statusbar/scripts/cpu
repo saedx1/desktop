@@ -1,0 +1,20 @@
+#!/bin/sh
+# Busy percentage from the /proc/stat delta since the last draw, instead of a top(1) spawn.
+
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_cpu"
+
+read -r _ u n s i rest < /proc/stat
+busy=$((u + n + s))
+total=$((busy + i))
+
+pct=0
+if [ -r "$STATE" ]; then
+    read -r pbusy ptotal < "$STATE"
+    dt=$((total - ptotal))
+    [ "$dt" -gt 0 ] && pct=$(( (busy - pbusy) * 100 / dt ))
+fi
+printf "%s %s\n" "$busy" "$total" > "$STATE"
+
+[ "$pct" -ge 90 ] && color='\005' || color='\006'
+[ "$pct" -ge 70 ] && printf "${color}󰻠 %s%%" "$pct"
+exit 0

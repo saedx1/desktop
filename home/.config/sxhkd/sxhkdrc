@@ -1,0 +1,69 @@
+Print
+    screenshot_and_copy
+
+super + {Up,Down}
+    osd vol-{up,down}
+
+super + space
+    $TERMINAL
+
+super + s
+    sleep_pc
+
+super + n ; super + n
+    $BROWSER
+
+super + n ; super + j
+    $BROWSER $(xclip -o)
+
+super + r
+    restart_status_bar
+
+super + c
+    code
+
+super + o
+    mons && $HOME/.fehbg
+
+Meta_L
+    language_switch
+
+XF86Audio{RaiseVolume,LowerVolume}
+    osd vol-{up,down}
+
+XF86AudioMute
+    osd vol-mute
+
+XF86AudioMicMute
+    osd mic-mute
+
+XF86MonBrightness{Up,Down}
+    osd bright-{up,down}
+
+XF86Battery
+    osd battery
+
+# F9 on the X1C, the bell/notification key
+XF86Tools
+    osd dnd
+
+# star key: bring back the last notification
+XF86Favorites
+    dunstctl history-pop
+
+super + {_,shift + }BackSpace
+    dunstctl {close,close-all}
+
+# status bar menu: prayer times, battery health, network, disks, updates
+super + a
+    statusmenu
+
+super + apostrophe
+    dunstctl context
+
+# phone pickup/hangup keys (F10/F11), remapped via /etc/udev/hwdb.d/90-thinkpad-phone-keys.hwdb
+XF86Phone
+    osd headset-hfp
+
+XF86Messenger
+    osd headset-a2dp

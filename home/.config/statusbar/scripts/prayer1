@@ -1,0 +1,27 @@
+#!/bin/sh
+# next_salah shells out to python, so cache its raw line and count down from it on every redraw.
+
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_prayer"
+MAX_AGE=300
+
+now=$(date +%s)
+if [ -s "$CACHE" ] && [ $((now - $(stat -c %Y "$CACHE"))) -lt "$MAX_AGE" ]; then
+    out=$(cat "$CACHE")
+else
+    out=$(next_salah 2>/dev/null)
+    [ -n "$out" ] && printf "%s" "$out" > "$CACHE" || out=$(cat "$CACHE" 2>/dev/null)
+fi
+[ -n "$out" ] || exit 0
+
+at=$(date -d "${out#* @ }" +%s) || exit 0
+[ "$at" -lt "$((now - 60))" ] && at=$((at + 86400))
+mins=$(((at - now + 59) / 60))
+[ "$mins" -lt 0 ] && mins=0
+
+if [ "$mins" -ge 60 ]; then
+    left=$(printf "%dh%02d" $((mins / 60)) $((mins % 60)))
+else
+    left="${mins}m"
+fi
+[ "$mins" -le 15 ] && color='\006' || color='\004'
+printf "\003󱠧${color} %s in %s" "${out%% @ *}" "$left"

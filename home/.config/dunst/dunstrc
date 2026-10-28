@@ -1,0 +1,129 @@
+[global]
+    monitor = 0
+    follow = mouse
+
+    width = (300, 440)
+    height = (0, 320)
+    origin = top-right
+    offset = (16, 56)
+    scale = 0
+    notification_limit = 6
+    gap_size = 8
+
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 0
+    progress_bar_corner_radius = 4
+    progress_bar_min_width = 240
+    progress_bar_max_width = 400
+
+    indicate_hidden = yes
+    transparency = 0
+    separator_height = 0
+    padding = 14
+    horizontal_padding = 16
+    text_icon_padding = 14
+    frame_width = 2
+    frame_color = "#292E42"
+    corner_radius = 8
+
+    sort = urgency_descending
+    idle_threshold = 0
+
+    font = JetBrains Mono Medium 10
+    line_height = 0
+    markup = full
+    format = "<b>%s</b>\n%b\n<span size='x-small' alpha='55%'>%a</span>"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = middle
+    ignore_newline = no
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = no
+
+    enable_recursive_icon_lookup = true
+    enable_posix_regex = true
+    icon_theme = Papirus-Dark
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 64
+    icon_path = /usr/share/icons/Papirus-Dark/48x48/status/:/usr/share/icons/Papirus-Dark/48x48/devices/:/usr/share/icons/Papirus-Dark/48x48/apps
+
+    sticky_history = yes
+    history_length = 50
+    dmenu = /home/saedx1/scripts/dunstmenu
+    browser = /usr/bin/google-chrome-stable
+    always_run_script = true
+    title = Dunst
+    class = Dunst
+    ignore_dbusclose = false
+    force_xwayland = false
+    force_xinerama = false
+
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[experimental]
+    per_monitor_dpi = false
+
+[log_notifs]
+    script = ~/.config/dunst/scripts/dunst_logger.sh
+
+# ── Tokyo Night ─────────────────────────────────────────────────────────
+[urgency_low]
+    background = "#16161E"
+    foreground = "#787C99"
+    frame_color = "#232433"
+    highlight = "#7AA2F7"
+    timeout = 0
+
+[urgency_normal]
+    background = "#1A1B26"
+    foreground = "#A9B1D6"
+    frame_color = "#3D59A1"
+    highlight = "#7AA2F7,#BB9AF7"
+    timeout = 0
+
+[urgency_critical]
+    background = "#24202E"
+    foreground = "#E6E1F0"
+    frame_color = "#F7768E"
+    highlight = "#F7768E,#FF9E64"
+    timeout = 0
+
+# ── Rules ───────────────────────────────────────────────────────────────
+# Hardware OSD popups: no metadata footer, tighter, they replace each other
+[osd]
+    appname = "(Volume|Brightness|Battery|Dnd)"
+    format = "<b>%s</b>"
+    icon_position = left
+    min_icon_size = 28
+    max_icon_size = 28
+    alignment = left
+    history_ignore = yes
+    urgency = low
+    timeout = 2
+
+[low-battery]
+    appname = "Battery"
+    summary = "Battery  (1[0-9]|[0-9])%"
+    urgency = critical
+    timeout = 0
+
+[spotify-art]
+    appname = "Spotify"
+    max_icon_size = 80
+    format = "<b>%s</b>\n%b\n<span size='x-small' alpha='55%'>spotify</span>"
+
+[screenshots]
+    appname = ".*creenshot.*"
+    urgency = low
+    timeout = 6
+
+[chat-highlight]
+    appname = "(Slack|Element|Signal|discord)"
+    highlight = "#9ECE6A"
+    frame_color = "#9ECE6A"

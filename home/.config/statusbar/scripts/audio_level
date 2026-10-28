@@ -1,0 +1,12 @@
+#!/bin/sh
+
+set -- $(pulseaudio-ctl full-status 2>/dev/null)
+[ -z "$1" ] && exit 0
+
+if [ "$2" = yes ] || [ "$1" -eq 0 ]; then
+    icon="󰖁"
+else
+    icon="󰕾"
+fi
+[ "$3" = yes ] && icon="$icon 󰍭"
+printf "%s" "$icon"
