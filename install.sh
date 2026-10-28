@@ -51,8 +51,10 @@ find . -type f | while read -r f; do
 	[ "$(readlink "$HOME/$f")" = "$repo/home/$f" ] && continue
 	mkdir -p "$(dirname "$HOME/$f")"
 	if [ -e "$HOME/$f" ] || [ -L "$HOME/$f" ]; then
-		mv "$HOME/$f" "$HOME/$f.bak"
-		echo "moved existing $HOME/$f to $f.bak"
+		bak="$HOME/$f.bak"
+		[ -e "$bak" ] && bak="$bak.$(date +%s)"
+		mv "$HOME/$f" "$bak"
+		echo "moved existing $HOME/$f to $bak"
 	fi
 	ln -s "$repo/home/$f" "$HOME/$f"
 done
