@@ -1,0 +1,5 @@
+#!/bin/sh
+# Shows how many notifications sit in dunst's history.
+
+n=$(dunstctl count history 2>/dev/null)
+[ "${n:-0}" -gt 0 ] && printf "\007󰂚 %d" "$n"

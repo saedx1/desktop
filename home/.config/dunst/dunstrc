@@ -97,7 +97,7 @@
 # ── Rules ───────────────────────────────────────────────────────────────
 # Hardware OSD popups: no metadata footer, tighter, they replace each other
 [osd]
-    appname = "(Volume|Brightness|Battery|Dnd)"
+    appname = "(Volume|Brightness|Battery|Headset|Dnd)"
     format = "<b>%s</b>"
     icon_position = left
     min_icon_size = 28
@@ -127,3 +127,7 @@
     appname = "(Slack|Element|Signal|discord)"
     highlight = "#9ECE6A"
     frame_color = "#9ECE6A"
+
+[status-popups]
+    appname = "(Status|Power)"
+    history_ignore = yes

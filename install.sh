@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets up packages, SF fonts, patched dwm and st, dotfile symlinks and app themes; "./install.sh dwm" only rebuilds dwm.
+# Sets up packages, SF fonts, patched dwm, st and dmenu, dotfile symlinks and app themes; "./install.sh dwm" only rebuilds dwm.
 set -eu
 
 repo=$(cd "$(dirname "$0")" && pwd)
@@ -35,7 +35,7 @@ dmg_fonts() {
 }
 
 yay -S --needed base-devel git curl jq 7zip libx11 libxinerama libxft fribidi xorg-xsetroot \
-	picom dunst plank dmenu dconf sxhkd feh libnotify \
+	picom dunst plank dconf sxhkd feh libnotify \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \
 	whitesur-gtk-theme whitesur-icon-theme apple_cursor
 
@@ -44,6 +44,7 @@ dmg_fonts SF-Mono.dmg "$HOME/.local/share/fonts/sf-mono" 'SF-Mono-*.otf'
 
 build dwm
 build st
+build dmenu
 
 cd "$repo/home"
 find . -type f | while read -r f; do

@@ -50,7 +50,7 @@ esac
 [ "$STATUS" = "Discharging" ] || { rm -f "$WARNED"; exit 0; }
 
 if [ "$CHARGE" -le 3 ]; then
-    notify-send -u critical 'SLEEPING' "Battery at ${CHARGE}%! Going to sleep."
+    notify-send -u critical -a Power 'SLEEPING' "Battery at ${CHARGE}%! Going to sleep."
     sleep_pc 2>/dev/null &
 elif [ "$CHARGE" -lt 20 ]; then
     # one nag per WARN_EVERY seconds, not one per redraw

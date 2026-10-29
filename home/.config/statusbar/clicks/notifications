@@ -1,0 +1,19 @@
+#!/bin/sh
+# Left click lists dunst history and opens the pick's link; right click clears it.
+
+case $1 in
+1)
+    list=$(dunstctl history | jq -r '.data[0][] | [.id.data, (.urls.data | split(" ") | last),
+        ([.appname.data, .summary.data, .body.data] | map(select(. != "")) | join(" · ")
+         | gsub("<[^>]*>"; "") | gsub("\\s+"; " "))] | @tsv')
+    [ -z "$list" ] && exit 0
+    pick=$(printf '%s\n' "$list" | cut -f3- | dmenu -i -l 12 -p "Inbox") || exit 0
+    printf '%s\n' "$list" | awk -F '\t' -v p="$pick" '$3 == p { print $1, $2; exit }' | {
+        read -r id url
+        [ -n "$id" ] && dunstctl history-rm "$id"
+        [ -n "$url" ] && xdg-open "$url" >/dev/null 2>&1 &
+    }
+    ;;
+3) dunstctl history-clear ;;
+esac
+refresh_status_bar
