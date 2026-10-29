@@ -189,3 +189,4 @@ _title_precmd() { print -Pn "\e]0;%~\a" }
 _title_preexec() { print -Pn "\e]0;%~ — "; print -rn -- "${1[1,80]}"; print -n "\a" }
 add-zsh-hook precmd _title_precmd
 add-zsh-hook preexec _title_preexec
+export NVIM_NOTTYFAST=1  # st does not answer nvim OSC11/DSR bg query (E1568)
