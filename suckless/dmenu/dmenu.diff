@@ -1,8 +1,16 @@
 diff --git a/dmenu.c b/dmenu.c
-index fd49549..2f08a02 100644
+index fd49549..bddf545 100644
 --- a/dmenu.c
 +++ b/dmenu.c
-@@ -633,7 +633,7 @@ setup(void)
+@@ -616,6 +616,7 @@ setup(void)
+ 	int x, y, i, j;
+ 	unsigned int du;
+ 	XSetWindowAttributes swa;
++	Clr bordercol;
+ 	XIM xim;
+ 	Window w, dw, *dws;
+ 	XWindowAttributes wa;
+@@ -633,7 +634,7 @@ setup(void)
  	utf8 = XInternAtom(dpy, "UTF8_STRING", False);
  
  	/* calculate menu geometry */
@@ -11,7 +19,7 @@ index fd49549..2f08a02 100644
  	lines = MAX(lines, 0);
  	mh = (lines + 1) * bh;
  #ifdef XINERAMA
-@@ -662,9 +662,9 @@ setup(void)
+@@ -662,9 +663,9 @@ setup(void)
  				if (INTERSECT(x, y, 1, 1, info[i]) != 0)
  					break;
  
@@ -24,7 +32,7 @@ index fd49549..2f08a02 100644
  		XFree(info);
  	} else
  #endif
-@@ -672,9 +672,9 @@ setup(void)
+@@ -672,9 +673,9 @@ setup(void)
  		if (!XGetWindowAttributes(dpy, parentwin, &wa))
  			die("could not get embedding window attributes: 0x%lx",
  			    parentwin);
@@ -37,3 +45,16 @@ index fd49549..2f08a02 100644
  	}
  	promptw = (prompt && *prompt) ? TEXTW(prompt) - lrpad / 4 : 0;
  	inputw = mw / 3; /* input width: ~33% of monitor width */
+@@ -684,9 +685,11 @@ setup(void)
+ 	swa.override_redirect = True;
+ 	swa.background_pixel = scheme[SchemeNorm][ColBg].pixel;
+ 	swa.event_mask = ExposureMask | KeyPressMask | VisibilityChangeMask;
+-	win = XCreateWindow(dpy, root, x, y, mw, mh, 0,
++	win = XCreateWindow(dpy, root, x - borderwidth, y - borderwidth, mw, mh, borderwidth,
+ 	                    CopyFromParent, CopyFromParent, CopyFromParent,
+ 	                    CWOverrideRedirect | CWBackPixel | CWEventMask, &swa);
++	drw_clr_create(drw, &bordercol, bordercolor);
++	XSetWindowBorder(dpy, win, bordercol.pixel);
+ 	XSetClassHint(dpy, win, &ch);
+ 
+ 	/* input methods */
