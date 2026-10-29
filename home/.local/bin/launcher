@@ -1,0 +1,25 @@
+#!/bin/sh
+# dmenu launcher listing recent zsh history above programs; picks run through an interactive shell so aliases work.
+
+mark='󰋚 '
+hist=${HISTFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/history}
+
+pick=$({
+    awk -v mark="$mark" '
+        /^: [0-9]+:[0-9]+;/ {
+            if (c != "") cmds[n++] = c
+            c = $0
+            sub(/^: [0-9]+:[0-9]+;/, "", c)
+            if (c ~ /\\$/ || c ~ /^(cd|ls|ll|clear|exit)( |$)/) c = ""
+            next
+        }
+        { c = "" }
+        END {
+            if (c != "") cmds[n++] = c
+            for (i = n - 1; i >= 0 && k < 500; i--)
+                if (!seen[cmds[i]]++) { print mark cmds[i]; k++ }
+        }' "$hist" 2>/dev/null
+    dmenu_path
+} | dmenu -i -l 10 "$@") || exit 0
+
+exec ${SHELL:-/bin/sh} -ic "${pick#"$mark"}" >/dev/null 2>&1
