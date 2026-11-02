@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reopens the windows session_save recorded for the last session; --ask confirms in dmenu first.
+
+file=${XDG_STATE_HOME:-$HOME/.local/state}/session/last
+[ -s "$file" ] || { echo "session_restore: nothing saved" >&2; exit 1; }
+
+if [ "$1" = --ask ]; then
+	n=$(wc -l < "$file")
+	[ "$(printf 'Restore\nSkip\n' | dmenu -p "Reopen $n windows from the crashed session?")" = Restore ] || exit 0
+fi
+
+exec sh "$file"

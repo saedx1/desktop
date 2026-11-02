@@ -1,0 +1,31 @@
+#!/bin/sh
+# Snapshots open windows' commands every 30s so session_restore can reopen them after a crash.
+
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/session
+mkdir -p "$dir"
+
+if [ -s "$dir/windows" ]; then
+	mv "$dir/windows" "$dir/last"
+	session_restore --ask &
+fi
+
+quote() {
+	sed -z "s/'/'\\\\''/g; s/.*/'&'/" | tr '\0' ' '
+}
+
+while :; do
+	if ids=$(xprop -root _NET_CLIENT_LIST); then
+		for id in $(printf %s "$ids" | grep -o '0x[0-9a-f]*'); do
+			xprop -id "$id" _NET_WM_PID | grep -o '[0-9]*$'
+		done | sort -un | while read -r pid; do
+			case $(cat "/proc/$pid/comm" 2>/dev/null) in
+			'' | plank) continue ;;
+			esac
+			child=$(cut -d' ' -f1 "/proc/$pid/task/$pid/children" 2>/dev/null)
+			cwd=$(readlink "/proc/$child/cwd" || readlink "/proc/$pid/cwd")
+			cmd=$(quote < "/proc/$pid/cmdline")
+			printf '(cd %s && exec setsid -f %s) >/dev/null 2>&1\n' "$(printf %s "$cwd" | quote)" "$cmd"
+		done > "$dir/windows.tmp" && mv "$dir/windows.tmp" "$dir/windows"
+	fi
+	sleep 30
+done
