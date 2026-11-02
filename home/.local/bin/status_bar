@@ -5,7 +5,7 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar"
 LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local"
 TIMEOUT=5
 INTERVAL=15
-SEP="  "
+
 BLOCKS="${XDG_RUNTIME_DIR:-/tmp}/statusbar_blocks"
 mark=$(printf '\001')
 split=$(printf '\002')
@@ -23,26 +23,25 @@ order() {
 }
 
 draw() {
-    var="" sep="" names=""
+    var="" names=""
     while IFS= read -r f; do
         case "$f" in
             ''|\#*) continue ;;
-            ---) var="${var}${split}"; sep=""; continue ;;
+            ---) var="${var}${split}"; continue ;;
         esac
         script="$LOCAL/scripts/$f"
         [ -x "$script" ] || script="$CFG/scripts/$f"
         [ -x "$script" ] || continue
         out=$(timeout "$TIMEOUT" "$script" 2>/dev/null)
         [ -z "$out" ] && continue
-        var="${var}${sep}${mark}${out}"
+        var="${var}${mark}${out}"
         names="${names}${f}
 "
-        sep="$SEP"
     done <<END
 $(order)
 END
     printf "%s" "$names" > "$BLOCKS"
-    xsetroot -name "${var}  "
+    xsetroot -name "$var"
 }
 
 while :; do

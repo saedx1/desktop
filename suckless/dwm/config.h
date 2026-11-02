@@ -26,24 +26,29 @@ static const char *colors[][3] = {
 /* tagging */
 static const char *tags[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
+static const char colbox[] = "#3A3A3C"; /* status block background */
+static const int statusboxpad = 10; /* horizontal padding inside a status block */
+static const int statusboxgap = 6;  /* space between status blocks */
+static const int statusboxvy = 6;   /* vertical inset of status blocks */
+
 static const char *statuscolors[][2] = {
-	{"#8E8E93", "#1E1E1E"}, /* \x03 dim */
-	{"#FFFFFF", "#1E1E1E"}, /* \x04 normal */
-	{"#FF453A", "#1E1E1E"}, /* \x05 red */
-	{"#FF9F0A", "#1E1E1E"}, /* \x06 orange */
-	{"#0A84FF", "#1E1E1E"}, /* \x07 blue */
+	{"#8E8E93", colbox}, /* \x03 dim */
+	{"#FFFFFF", colbox}, /* \x04 normal */
+	{"#FF453A", colbox}, /* \x05 red */
+	{"#FF9F0A", colbox}, /* \x06 orange */
+	{"#0A84FF", colbox}, /* \x07 blue */
 };
 
 static const char *tagsel[][2] = {
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
-	{"#FFFFFF", "#1E1E1E"},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
+	{"#FFFFFF", colaccent},
 };
 
 static const Rule rules[] = {
