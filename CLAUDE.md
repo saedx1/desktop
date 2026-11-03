@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Personal Arch Linux + dwm desktop with a macOS look, reproducible from one script. No build system, tests or linter; everything is POSIX `sh` plus patched suckless C.
+Personal Arch Linux + dwm desktop with a macOS look, reproducible from one script. No build system or linter; everything is POSIX `sh` plus patched suckless C.
 
 ## Commands
 
 - `./install.sh`: full setup (yay packages, SF fonts pulled from Apple DMGs, build dwm and st, symlink dotfiles, plank dconf). Idempotent; replaced files in `$HOME` go to `<file>.bak` (or `.bak.<epoch>` if that exists).
 - `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. New dwm takes effect after relogin.
+- `sh tests/osd.sh`: checks `osd` and the audio block against stubbed `pactl`/`brightnessctl`/`dunstify`.
 - `refresh_status_bar`: redraw the bar now (sends `USR1` to `status_bar`). `restart_status_bar`: restart it.
 
 ## Layout
@@ -29,6 +30,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 
 ## Conventions
 
+- `EDITOR`/`TERMINAL`/`BROWSER` in `profile/env` only default when unset; per-machine values go in `~/.config/profile/env.local` (outside the repo). Hardware keys in `sxhkdrc` call `osd`.
 - Scripts are POSIX `sh` (`#!/bin/sh`), with a one-line header comment saying what the script does.
 - dwm/st C changes follow suckless style (tabs, K&R).
 - Notifications inbox: the `notifications` block counts dunst's history; its click lists it in dmenu, opens the pick's link and removes it (right click clears). Original app actions can't be replayed once dunst closes a notification. Keep OSD/system popups out with `history_ignore` rules in `dunstrc`.

@@ -1,7 +1,8 @@
 #!/bin/sh
+# Left click toggles speaker mute, right click toggles mic mute.
 
 case "$1" in
-    1) pulseaudio-ctl mute ;;
-    3) pulseaudio-ctl mute-input ;;
+    1) osd vol-mute ;;
+    3) osd mic-mute ;;
 esac
 refresh_status_bar

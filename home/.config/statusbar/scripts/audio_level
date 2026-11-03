@@ -1,12 +1,15 @@
 #!/bin/sh
+# Shows a speaker icon, muted when the sink is muted or at 0%, plus a mic icon when the mic is muted.
 
-set -- $(pulseaudio-ctl full-status 2>/dev/null)
-[ -z "$1" ] && exit 0
+export LC_ALL=C
 
-if [ "$2" = yes ] || [ "$1" -eq 0 ]; then
+vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -n 1 | tr -d %)
+[ -z "$vol" ] && exit 0
+
+if [ "$vol" -eq 0 ] || pactl get-sink-mute @DEFAULT_SINK@ | grep -q yes; then
     icon="󰖁"
 else
     icon="󰕾"
 fi
-[ "$3" = yes ] && icon="$icon 󰍭"
+pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes && icon="$icon 󰍭"
 printf "%s" "$icon"

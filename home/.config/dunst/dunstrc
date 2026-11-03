@@ -54,7 +54,7 @@
     sticky_history = yes
     history_length = 50
     dmenu = /home/saedx1/scripts/dunstmenu
-    browser = /usr/bin/google-chrome-stable
+    browser = /usr/bin/xdg-open
     always_run_script = true
     title = Dunst
     class = Dunst
@@ -97,7 +97,7 @@
 # ── Rules ───────────────────────────────────────────────────────────────
 # Hardware OSD popups: no metadata footer, tighter, they replace each other
 [osd]
-    appname = "(Volume|Brightness|Battery|Headset|Dnd)"
+    appname = "(Volume|Mic|Brightness|Battery|Headset|Dnd)"
     format = "<b>%s</b>"
     icon_position = left
     min_icon_size = 28

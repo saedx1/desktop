@@ -12,9 +12,11 @@ export PATH=$HOME/.local/bin:$PATH
 export PATH=$DOTNET_ROOT:$PATH
 export PATH=$HOME/go/bin:$PATH
 
-export EDITOR="nvim"
-export TERMINAL="st"
-export BROWSER="google-chrome-stable"
+[ -f "$XDG_CONFIG_HOME/profile/env.local" ] && . "$XDG_CONFIG_HOME/profile/env.local"
+export EDITOR="${EDITOR:-nvim}"
+export TERMINAL="${TERMINAL:-st}"
+[ -n "$BROWSER" ] || BROWSER=$(for b in google-chrome-stable chromium firefox; do command -v "$b" && break; done)
+[ -n "$BROWSER" ] && export BROWSER
 
 export FZF_DEFAULT_COMMAND='fd --type f --strip-cwd-prefix -H'
 export AWS_PAGER=

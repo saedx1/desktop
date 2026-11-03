@@ -25,7 +25,10 @@ super + c
 super + o
     mons && $HOME/.fehbg
 
-Meta_L
+alt + Shift_L
+    language_switch
+
+shift + Alt_L
     language_switch
 
 XF86Audio{RaiseVolume,LowerVolume}
