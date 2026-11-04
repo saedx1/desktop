@@ -4,9 +4,4 @@ eval $(/usr/bin/gnome-keyring-daemon --start --components=gpg,pkcs11,secrets,ssh
 export $(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh,gpg)
 dbus-update-activation-environment --systemd DISPLAY
 
-# Clean quit archives the snapshot; after a crash it stays so the next login offers to restore it.
-if dwm; then
-	pkill -x session_save
-	state=${XDG_STATE_HOME:-$HOME/.local/state}/session
-	[ -f "$state/windows" ] && mv "$state/windows" "$state/last"
-fi
+dwm

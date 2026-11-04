@@ -9,7 +9,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 ## Commands
 
 - `./install.sh`: full setup (yay packages, SF fonts pulled from Apple DMGs, build dwm and st, symlink dotfiles, plank dconf). Idempotent; replaced files in `$HOME` go to `<file>.bak` (or `.bak.<epoch>` if that exists).
-- `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. New dwm takes effect after relogin.
+- `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. Mod+Shift+R restarts dwm in place to load a new build; windows and their tags survive, autostart doesn't rerun.
 - `sh tests/osd.sh`: checks `osd` and the audio block against stubbed `pactl`/`brightnessctl`/`dunstify`.
 - `refresh_status_bar`: redraw the bar now (sends `USR1` to `status_bar`). `restart_status_bar`: restart it.
 
@@ -34,8 +34,3 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 - Scripts are POSIX `sh` (`#!/bin/sh`), with a one-line header comment saying what the script does.
 - dwm/st C changes follow suckless style (tabs, K&R).
 - Notifications inbox: the `notifications` block counts dunst's history; its click lists it in dmenu, opens the pick's link and removes it (right click clears). Original app actions can't be replayed once dunst closes a notification. Keep OSD/system popups out with `history_ignore` rules in `dunstrc`.
-
-## Session restore
-
-- `session_save` (from autostart) writes `~/.local/state/session/windows` every 30s: one `cd <cwd> && setsid -f <cmdline>` line per window PID (terminals use their shell's cwd). Tags aren't kept.
-- xinitrc moves it to `last` when dwm quits cleanly. If it's still there at next login (crash, power loss, poweroff without quitting dwm), `session_save` moves it and `session_restore --ask` prompts in dmenu. `session_restore` reopens `last` manually anytime.

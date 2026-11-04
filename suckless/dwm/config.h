@@ -27,6 +27,8 @@ static const char *colors[][3] = {
 static const char *tags[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
 static const char colbox[] = "#3A3A3C"; /* status block background */
+static const char colboxhover[] = "#545458"; /* status block background on hover */
+static const int statusboxradius = 8; /* corner radius of status blocks */
 static const int statusboxpad = 10; /* horizontal padding inside a status block */
 static const int statusboxgap = 6;  /* space between status blocks */
 static const int statusboxvy = 6;   /* vertical inset of status blocks */
@@ -130,7 +132,8 @@ static Key keys[] = {
 						TAGKEYS(XK_6, 5)
 							TAGKEYS(XK_7, 6)
 								TAGKEYS(XK_8, 7)
-									TAGKEYS(XK_9, 8){MODKEY | ShiftMask, XK_q, quit, {0}}};
+									TAGKEYS(XK_9, 8){MODKEY | ShiftMask, XK_q, quit, {0}},
+	{MODKEY | ShiftMask, XK_r, quit, {.i = 1}}};
 
 /* button definitions */
 /* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
