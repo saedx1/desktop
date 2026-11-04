@@ -32,6 +32,8 @@ static const int statusboxradius = 8; /* corner radius of status blocks */
 static const int statusboxpad = 10; /* horizontal padding inside a status block */
 static const int statusboxgap = 6;  /* space between status blocks */
 static const int statusboxvy = 6;   /* vertical inset of status blocks */
+static const int tagpad = 9;        /* horizontal padding around a tag number */
+static const int taginset = 3;      /* gap between the tag group edge and the selected pill */
 
 static const char *statuscolors[][2] = {
 	{"#8E8E93", colbox}, /* \x03 dim */
@@ -56,6 +58,7 @@ static const char *tagsel[][2] = {
 static const Rule rules[] = {
 	/* class      instance    title       tags mask     isfloating   monitor */
 	{"Gimp", NULL, NULL, 0, 1, -1},
+	{"claude-popup", NULL, NULL, 0, 1, -1},
 	// {"Microsoft Teams - Preview", NULL, NULL, 1 << 3, 0, -1},
 	// {"Slack", NULL, NULL, 1 << 3, 0, -1},
 	// {"Code", NULL, NULL, 1 << 1, 0, -1},
@@ -69,10 +72,10 @@ static const int resizehints = 1; /* 1 means respect size hints in tiled resizal
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
-	{"", monocle},
-	{"", tile}, /* first entry is default */
-	{"", NULL}, /* no layout function means floating behavior */
-	{"", grid},
+	{"󰊓", monocle},
+	{"󰕴", tile}, /* first entry is default */
+	{"󰖲", NULL}, /* no layout function means floating behavior */
+	{"󰕰", grid},
 };
 
 /* key definitions */

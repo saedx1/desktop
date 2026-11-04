@@ -22,6 +22,9 @@ super + r
 super + c
     code
 
+super + slash
+    claude_popup
+
 super + o
     mons && $HOME/.fehbg
 

@@ -11,6 +11,7 @@ INTERVAL=15
 BLOCKS="${XDG_RUNTIME_DIR:-/tmp}/statusbar_blocks"
 mark=$(printf '\001')
 split=$(printf '\002')
+clickable=$(printf '\010')
 
 trap 'kill "$sleeper" 2>/dev/null' USR1
 trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM INT
@@ -36,7 +37,9 @@ draw() {
         [ -x "$script" ] || continue
         out=$(timeout "$TIMEOUT" "$script" 2>/dev/null)
         [ -z "$out" ] && continue
-        var="${var}${mark}${out}"
+        clk=""
+        [ -x "$LOCAL/clicks/$f" ] || [ -x "$CFG/clicks/$f" ] && clk="$clickable"
+        var="${var}${mark}${clk}${out}"
         names="${names}${f}
 "
     done <<END

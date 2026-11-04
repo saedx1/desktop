@@ -24,7 +24,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 ## Status bar (spans shell and the dwm patch)
 
 - `home/.local/bin/status_bar` loops every 15s (or on `USR1`), reads `~/.config/statusbar/order`, runs each named script from `scripts/` (5s timeout, empty output hides the block) and sets the root window name with `xsetroot`.
-- Control bytes shared with the dwm patch (`statuswalk` in `dwm.diff`): `\001` starts a block, `\002` splits center from right (written for a `---` line in `order`), `\003`–`\007` switch color (dim, normal, red, orange, blue). Block scripts emit `\003`–`\007` themselves.
+- Control bytes shared with the dwm patch (`statuswalk` in `dwm.diff`): `\001` starts a block, `\002` splits center from right (written for a `---` line in `order`), `\003`–`\007` switch color (dim, normal, red, orange, blue), and `\010` right after `\001` marks a block with a click script so dwm shows a hand cursor over it. Block scripts emit `\003`–`\007` themselves.
 - Clicks: dwm counts `\001` markers to find the block index and spawns `status_click <index> <button>`. `status_click` maps the index to a name via `$XDG_RUNTIME_DIR/statusbar_blocks` (written by `status_bar` each draw) and execs `clicks/<name> <button>`.
 - Per-machine overrides live outside the repo in `~/.config/statusbar-local/`: `scripts/<name>` and `clicks/<name>` shadow the repo's, and an `@foo` line in `order` expands to the lines of `statusbar-local/foo`.
 - `statusbar-local/order`, when present, replaces the repo's `order`. `install.sh` creates it on first run by asking which blocks to show.

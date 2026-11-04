@@ -132,8 +132,7 @@
     appname = "(Status|Power)"
     history_ignore = yes
 
-[prayer-popup]
+[status-markup]
 appname = "Status"
-summary = "Prayer times"
 markup = full
 format = "<b>%s</b>\n%b"
