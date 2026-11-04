@@ -1,3 +1,28 @@
 #!/bin/sh
+# Left click shows today's prayer times, dimming past ones and highlighting the next.
 
-[ "$1" = 1 ] && notify-send -a Status "Prayer times" "$(salah_times)"
+[ "$1" = 1 ] || exit 0
+times=$(salah_times) || exit 0
+hijri=$(jq -r '.data.date.hijri | "\(.day) \(.month.en) \(.year)"' \
+    "${XDG_CACHE_HOME:-$HOME/.cache}/salah/$(date +%F).json" 2>/dev/null)
+
+rows=$(printf '%s\n' "$times" | awk -v now="$(date +%H:%M)" '
+{
+    split($2, t, ":"); h = t[1] + 0
+    ampm = h < 12 ? "AM" : "PM"; h %= 12; if (!h) h = 12
+    row[NR] = sprintf("%-9s%5s %s", $1, h ":" t[2], ampm)
+    if (!next_i && $2 > now) next_i = NR
+}
+END {
+    if (!next_i) next_i = 1
+    for (i = 1; i <= NR; i++) {
+        r = row[i]
+        if (i == next_i) r = "<span foreground=\"#FF9F0A\"><b>" r "</b></span>"
+        else if (i < next_i) r = "<span alpha=\"40%\">" r "</span>"
+        print r
+    }
+}')
+
+notify-send -a Status -h string:x-dunst-stack-tag:prayer "Prayer times" \
+    "<span size=\"small\" alpha=\"60%\">$hijri</span>
+<span font_family=\"JetBrains Mono\">$rows</span>"
