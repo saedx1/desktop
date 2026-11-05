@@ -1,0 +1,12 @@
+#!/bin/sh
+# Prints the next prayer as "Name @ HH:MM AM", wrapping to tomorrow's Fajr.
+
+salah_times | awk -v now="$(date +%H:%M)" '
+$2 > now { print_next($1, $2); done = 1; exit }
+NR == 1 { first_name = $1; first_time = $2 }
+END { if (!done && first_name) print_next(first_name, first_time) }
+function print_next(name, t,   h, m, ap) {
+    split(t, p, ":"); h = p[1] + 0; m = p[2]
+    ap = h < 12 ? "AM" : "PM"; h %= 12; if (!h) h = 12
+    printf "%s @ %02d:%s %s\n", name, h, m, ap
+}'

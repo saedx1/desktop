@@ -3322,10 +3322,10 @@ index 664c527..f5d6da6 100644
  }
 diff --git a/layouts.c b/layouts.c
 new file mode 100644
-index 0000000..db14b00
+index 0000000..654fe75
 --- /dev/null
 +++ b/layouts.c
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,42 @@
 +void grid(Monitor *m)
 +{
 +	unsigned int i, n, cx, cy, cw, ch, aw, ah, cols, rows;
@@ -3357,10 +3357,14 @@ index 0000000..db14b00
 +
 +void setgaps(const Arg *arg)
 +{
++	int old = selmon->gappx;
++
 +	if ((arg->i == 0) || (selmon->gappx + arg->i < 0))
 +		selmon->gappx = 0;
 +	else
 +		selmon->gappx += arg->i;
++	sp = MAX(0, sp + (int)selmon->gappx - old);
++	XMoveResizeWindow(dpy, selmon->barwin, selmon->wx + sp, selmon->by + vp, selmon->ww - 2 * sp, bh);
 +	arrange(selmon);
++	drawbar(selmon);
 +}
-\ No newline at end of file

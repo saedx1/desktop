@@ -1,9 +1,13 @@
 #!/bin/sh
-# dwm calls this with the clicked status block number and mouse button.
+# dwm calls this with the clicked status block number and mouse button; any text a click script prints pops up mid-screen until a click or key.
 
 name=$(sed -n "${1}p" "${XDG_RUNTIME_DIR:-/tmp}/statusbar_blocks")
 for dir in statusbar-local statusbar; do
     click="${XDG_CONFIG_HOME:-$HOME/.config}/$dir/clicks/$name"
-    [ -x "$click" ] && exec "$click" "$2"
+    [ -x "$click" ] && { text=$("$click" "$2"); break; }
 done
-exit 0
+[ -n "$text" ] || exit 0
+
+size=$(printf '%s\n' "$text" | sed 's/\x1b\[[0-9;]*m//g' | awk '{ if (length($0) > w) w = length($0) } END { print w + 2 "x" NR + 1 }')
+POPUP_TEXT=$text exec st -c status-popup -g "$size" -e sh -c \
+    'printf "\033[?25l\033[?1000h%s" "$POPUP_TEXT"; stty raw -echo; dd bs=1 count=1 >/dev/null 2>&1'

@@ -16,14 +16,14 @@ from gi.repository import Gdk, GLib, Gtk
 PROMPT = "This is a quick popup chat, not a coding session. Keep replies short and conversational."
 INLINE = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)]+\))")
 CSS = b"""
-window, textview, textview text { background-color: #1E1E1E; color: #E5E5E7; }
-textview { font: 11pt "SF Pro Text"; }
+window, textview, textview text { background-color: #262624; color: #E8E6DC; }
+textview { font: 12pt "Georgia"; }
 entry {
-    font: 11pt "SF Pro Text"; color: #FFFFFF; background: #2C2C2E;
-    border: 1px solid #3A3A3C; border-radius: 10px; padding: 8px 12px; box-shadow: none;
+    font: 11pt "SF Pro Text"; color: #FAF9F5; background: #30302E;
+    border: 1px solid #4A4944; border-radius: 14px; padding: 10px 14px; box-shadow: none;
 }
-entry:focus { border-color: #0A84FF; }
-.frame { border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; }
+entry:focus { border-color: #D97757; }
+.frame { border: 1px solid #3D3C38; border-radius: 12px; }
 """
 
 
@@ -39,16 +39,19 @@ class Chat(Gtk.Window):
         self.view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
                                  left_margin=18, right_margin=18, top_margin=14, bottom_margin=14)
         self.buf = self.view.get_buffer()
-        self.buf.create_tag("you", foreground="#0A84FF", weight=700, pixels_above_lines=12)
-        self.buf.create_tag("claude", foreground="#FF9F0A", weight=700, pixels_above_lines=12)
-        self.buf.create_tag("dim", foreground="#8E8E93", style=2)
+        self.buf.create_tag("you", foreground="#9C9A92", family="SF Pro Text", weight=600,
+                            pixels_above_lines=16, pixels_below_lines=6, justification=Gtk.Justification.RIGHT)
+        self.buf.create_tag("ask", family="SF Pro Text", justification=Gtk.Justification.RIGHT, left_margin=90)
+        self.buf.create_tag("claude", foreground="#D97757", family="SF Pro Text", weight=600,
+                            pixels_above_lines=16, pixels_below_lines=6)
+        self.buf.create_tag("dim", foreground="#9C9A92", style=2)
         self.buf.create_tag("h", weight=700, scale=1.15)
         self.buf.create_tag("b", weight=700)
         self.buf.create_tag("i", style=2)
-        self.buf.create_tag("code", family="JetBrains Mono", background="#2C2C2E", foreground="#FFD60A")
-        self.buf.create_tag("block", family="JetBrains Mono", paragraph_background="#2C2C2E",
+        self.buf.create_tag("code", family="JetBrains Mono", background="#1F1E1D", foreground="#E8A27C")
+        self.buf.create_tag("block", family="JetBrains Mono", paragraph_background="#1F1E1D",
                             left_margin=30, right_margin=30)
-        self.buf.create_tag("link", foreground="#0A84FF", underline=1)
+        self.buf.create_tag("link", foreground="#D97757", underline=1)
         self.end = self.buf.create_mark(None, self.buf.get_end_iter(), False)
 
         scroll = Gtk.ScrolledWindow(vexpand=True)
@@ -85,7 +88,7 @@ class Chat(Gtk.Window):
         entry.set_sensitive(False)
         prefix = "\n" if self.buf.get_char_count() else ""
         self.write(prefix + "You\n", "you")
-        self.write(text + "\n")
+        self.write(text + "\n", "ask")
         self.write("\nClaude\n", "claude")
         self.reply = self.buf.create_mark(None, self.buf.get_end_iter(), True)
         self.raw = ""

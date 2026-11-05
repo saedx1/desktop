@@ -1,0 +1,16 @@
+#!/bin/sh
+# Prints today's prayer times as "Name HH:MM" lines, cached per day; SALAH_CITY/STATE/COUNTRY override the location.
+
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/salah"
+file="$dir/$(date +%F).json"
+mkdir -p "$dir"
+if ! [ -s "$file" ]; then
+    curl -sfLG --max-time 4 "https://api.aladhan.com/v1/timingsByCity" \
+        --data-urlencode "city=${SALAH_CITY:-Jamestown}" \
+        --data-urlencode "state=${SALAH_STATE:-NC}" \
+        --data-urlencode "country=${SALAH_COUNTRY:-USA}" -o "$file.tmp" &&
+        jq -e .data.timings "$file.tmp" >/dev/null && mv "$file.tmp" "$file"
+    rm -f "$file.tmp"
+fi
+[ -s "$file" ] || exit 1
+jq -r '.data.timings | "Fajr \(.Fajr[:5])", "Sunrise \(.Sunrise[:5])", "Dhuhr \(.Dhuhr[:5])", "Asr \(.Asr[:5])", "Maghrib \(.Maghrib[:5])", "Isha \(.Isha[:5])"' "$file"

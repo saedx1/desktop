@@ -1,10 +1,5 @@
 #!/bin/sh
-# Left click shows the previous, current and next month, with today highlighted.
+# Left click prints the previous, current and next month with today highlighted.
 
 [ "$1" = 1 ] || exit 0
-esc=$(printf '\033')
-cal=$(cal -3 --color=always | sed -e 's/&/\&amp;/g; s/</\&lt;/g' \
-    -e "s/${esc}\[7m\([^$esc]*\)${esc}\[0m/<span background=\"#0A84FF\" foreground=\"#FFFFFF\"><b>\1<\/b><\/span>/" \
-    -e 's/ *$//')
-notify-send -a Status -h string:x-dunst-stack-tag:calendar "Calendar" \
-    "<span font_family=\"JetBrains Mono\" size=\"small\">$cal</span>"
+cal -3 --color=always | sed -e "s/$(printf '\033')\[7m/$(printf '\033')[1;37;44m/" -e 's/ *$//'

@@ -59,6 +59,7 @@ static const Rule rules[] = {
 	/* class      instance    title       tags mask     isfloating   monitor */
 	{"Gimp", NULL, NULL, 0, 1, -1},
 	{"claude-popup", NULL, NULL, 0, 1, -1},
+	{"status-popup", NULL, NULL, 0, 1, -1},
 	// {"Microsoft Teams - Preview", NULL, NULL, 1 << 3, 0, -1},
 	// {"Slack", NULL, NULL, 1 << 3, 0, -1},
 	// {"Code", NULL, NULL, 1 << 1, 0, -1},

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Left click shows today's prayer times, dimming past ones and highlighting the next.
+# Left click prints today's prayer times, dimming past ones and highlighting the next.
 
 [ "$1" = 1 ] || exit 0
 times=$(salah_times) || exit 0
@@ -17,12 +17,10 @@ END {
     if (!next_i) next_i = 1
     for (i = 1; i <= NR; i++) {
         r = row[i]
-        if (i == next_i) r = "<span foreground=\"#FF9F0A\"><b>" r "</b></span>"
-        else if (i < next_i) r = "<span alpha=\"40%\">" r "</span>"
+        if (i == next_i) r = "\033[1;33m" r "\033[0m"
+        else if (i < next_i) r = "\033[2m" r "\033[0m"
         print r
     }
 }')
 
-notify-send -a Status -h string:x-dunst-stack-tag:prayer "Prayer times" \
-    "<span size=\"small\" alpha=\"60%\">$hijri</span>
-<span font_family=\"JetBrains Mono\">$rows</span>"
+printf '\033[1mPrayer times\033[0m  \033[2m%s\033[0m\n\n%s\n' "$hijri" "$rows"

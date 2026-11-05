@@ -1,0 +1,71 @@
+#!/bin/sh
+# Changes volume, mic, brightness or do-not-disturb, or shows the battery, in a dunst popup.
+
+export LC_ALL=C
+
+popup() {
+	app=$1
+	shift
+	dunstify -a "$app" -u low -h "string:x-dunst-stack-tag:$app" "$@"
+}
+
+volume() {
+	pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n 1 | tr -d %
+}
+
+case "$1" in
+vol-up | vol-down | vol-mute)
+	cur=$(volume)
+	[ -n "$cur" ] || exit 1
+	case "$1" in
+	vol-up)
+		pactl set-sink-mute @DEFAULT_SINK@ 0
+		up=$((100 - cur))
+		[ "$up" -gt 5 ] && up=5
+		[ "$up" -gt 0 ] && pactl set-sink-volume @DEFAULT_SINK@ "+$up%"
+		;;
+	vol-down)
+		pactl set-sink-mute @DEFAULT_SINK@ 0
+		pactl set-sink-volume @DEFAULT_SINK@ -5%
+		;;
+	vol-mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+	esac
+	vol=$(volume)
+	if pactl get-sink-mute @DEFAULT_SINK@ | grep -q yes; then
+		popup Volume -i audio-volume-muted -h int:value:0 "Volume muted"
+	else
+		popup Volume -i audio-volume-high -h int:value:"$vol" "Volume: $vol%"
+	fi
+	refresh_status_bar
+	;;
+mic-mute)
+	pactl set-source-mute @DEFAULT_SOURCE@ toggle
+	if pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes; then
+		popup Mic -i microphone-sensitivity-muted-symbolic "Microphone muted"
+	else
+		popup Mic -i microphone-sensitivity-high-symbolic "Microphone on"
+	fi
+	refresh_status_bar
+	;;
+bright-up | bright-down)
+	[ "$1" = bright-up ] && dir=+ || dir=-
+	pct=$(brightnessctl -m set "5%$dir" | cut -d, -f4 | tr -d %)
+	[ -n "$pct" ] || exit 1
+	popup Brightness -i display-brightness-symbolic -h int:value:"$pct" "Brightness: $pct%"
+	;;
+battery)
+	bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1)
+	[ -n "$bat" ] || exit 1
+	pct=$(cat "$bat/capacity")
+	popup Battery -i battery -h int:value:"$pct" "Battery  $pct%" "$(cat "$bat/status")"
+	;;
+dnd)
+	dunstctl set-paused toggle
+	[ "$(dunstctl is-paused)" = false ] && popup Dnd -i notification-active "Notifications on"
+	;;
+*)
+	echo "usage: osd vol-up|vol-down|vol-mute|mic-mute|bright-up|bright-down|battery|dnd" >&2
+	exit 2
+	;;
+esac
+exit 0
