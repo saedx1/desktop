@@ -14,6 +14,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 PROMPT = "This is a quick popup chat, not a coding session. Keep replies short and conversational."
+PLAIN = re.compile(r"`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\([^)]+\)")
 INLINE = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)]+\))")
 CSS = b"""
 window, textview, textview text { background-color: #262624; color: #E8E6DC; }
@@ -25,6 +26,10 @@ entry {
 entry:focus { border-color: #D97757; }
 .frame { border: 1px solid #3D3C38; border-radius: 12px; }
 """
+
+
+def unwrap(m):
+    return next(g for g in m.groups() if g)
 
 
 class Chat(Gtk.Window):
@@ -52,6 +57,8 @@ class Chat(Gtk.Window):
         self.buf.create_tag("block", family="JetBrains Mono", paragraph_background="#1F1E1D",
                             left_margin=30, right_margin=30)
         self.buf.create_tag("link", foreground="#D97757", underline=1)
+        self.buf.create_tag("table", family="JetBrains Mono")
+        self.buf.create_tag("border", foreground="#4A4944")
         self.end = self.buf.create_mark(None, self.buf.get_end_iter(), False)
 
         scroll = Gtk.ScrolledWindow(vexpand=True)
@@ -99,6 +106,7 @@ class Chat(Gtk.Window):
     def ask(self, text):
         args = ["claude", "-p", "--output-format", "stream-json", "--include-partial-messages", "--verbose",
                 "--settings", '{"disableAllHooks":true}', "--disable-slash-commands",
+                "--allowedTools", "WebSearch WebFetch Read Glob Grep Bash",
                 "--append-system-prompt", PROMPT,
                 "--resume" if self.started else "--session-id", self.session, text]
         self.started = True
@@ -140,10 +148,39 @@ class Chat(Gtk.Window):
             elif part:
                 self.write(part, *base)
 
+    def table(self, rows):
+        cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows
+                 if not re.fullmatch(r"[\s|:-]+", r)]
+        cols = max(map(len, cells))
+        cells = [r + [""] * (cols - len(r)) for r in cells]
+        width = [max(len(PLAIN.sub(unwrap, r[i])) for r in cells) for i in range(cols)]
+        def rule(left, mid, right):
+            self.write(left + mid.join("─" * (w + 2) for w in width) + right + "\n", "table", "border")
+
+        rule("┌", "┬", "┐")
+        for n, row in enumerate(cells):
+            self.write("│", "table", "border")
+            for cell, w in zip(row, width):
+                self.write(" ", "table")
+                self.inline(cell, ("table", "b") if n == 0 else ("table",))
+                self.write(" " * (w - len(PLAIN.sub(unwrap, cell)) + 1), "table")
+                self.write("│", "table", "border")
+            self.write("\n")
+            if n == 0 and len(cells) > 1:
+                rule("├", "┼", "┤")
+        rule("└", "┴", "┘")
+
     def render(self):
         self.buf.delete(self.buf.get_iter_at_mark(self.reply), self.buf.get_end_iter())
         code = False
+        rows = []
         for line in self.raw.strip("\n").split("\n"):
+            if not code and line.lstrip().startswith("|"):
+                rows.append(line)
+                continue
+            if rows:
+                self.table(rows)
+                rows = []
             if line.lstrip().startswith("```"):
                 code = not code
                 continue
@@ -160,6 +197,8 @@ class Chat(Gtk.Window):
             else:
                 self.inline(line)
             self.write("\n")
+        if rows:
+            self.table(rows)
         end = self.buf.get_end_iter()
         last = end.copy()
         last.backward_char()
