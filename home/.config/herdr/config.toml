@@ -28,6 +28,8 @@ edit_scrollback = ["prefix+e", "prefix+["]
 
 navigate_workspace_up = ["up", "ctrl+p"]
 navigate_workspace_down = ["down", "ctrl+n"]
+previous_workspace = "alt+k"
+next_workspace = "alt+j"
 
 [[keys.command]]
 key = "ctrl+h"
