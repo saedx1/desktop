@@ -1,5 +1,5 @@
 #!/bin/sh
-# dmenu launcher listing recent zsh history above programs; picks run through an interactive shell so aliases work.
+# dmenu launcher listing recent zsh history above programs; history picks run in an st that waits for a key, programs run detached via an interactive shell.
 
 mark='󰋚 '
 hist=${HISTFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/history}
@@ -22,4 +22,9 @@ pick=$({
     dmenu_path
 } | dmenu -i -l 10 "$@") || exit 0
 
-exec ${SHELL:-/bin/sh} -ic "${pick#"$mark"}" >/dev/null 2>&1
+sh=${SHELL:-/bin/sh}
+case $pick in
+"$mark"*)
+    exec st -e "$sh" -ic 'printf "\033[1m$ %s\033[0m\n" "$1"; eval "$1"; printf "\n[press any key to close]"; stty -icanon -echo; dd bs=1 count=1 >/dev/null 2>&1' "$sh" "${pick#"$mark"}" ;;
+esac
+exec "$sh" -ic "$pick" >/dev/null 2>&1
