@@ -1,10 +1,9 @@
 #!/bin/sh
-# Builds the dwm status line from ~/.config/statusbar plus per-machine blocks in ~/.config/statusbar-local.
+# Builds the dwm status line from ~/.config/statusbar plus per-machine script and click overrides in ~/.config/statusbar-local.
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar"
 LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local"
-ORDER="$LOCAL/order"
-[ -f "$ORDER" ] || ORDER="$CFG/order"
+ORDER="$CFG/order"
 TIMEOUT=5
 INTERVAL=15
 
@@ -15,15 +14,6 @@ clickable=$(printf '\010')
 
 trap 'kill "$sleeper" 2>/dev/null' USR1
 trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM INT
-
-order() {
-    while IFS= read -r f; do
-        case "$f" in
-            @*) cat "$LOCAL/${f#@}" 2>/dev/null ;;
-            *) printf '%s\n' "$f" ;;
-        esac
-    done < "$ORDER"
-}
 
 draw() {
     var="" names=""
@@ -43,7 +33,7 @@ draw() {
         names="${names}${f}
 "
     done <<END
-$(order)
+$(cat "$ORDER")
 END
     printf "%s" "$names" > "$BLOCKS"
     xsetroot -name "$var"

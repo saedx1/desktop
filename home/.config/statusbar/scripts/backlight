@@ -1,4 +1,8 @@
 #!/bin/sh
+# Shows screen brightness percent; hidden when there is no backlight (desktop).
 
-bl=/sys/class/backlight/amdgpu_bl0/brightness
-[ -f "$bl" ] && printf "☀ %s" "$(cat "$bl")" || printf "☀ N/A"
+for d in /sys/class/backlight/*; do
+    [ -r "$d/brightness" ] && [ -r "$d/max_brightness" ] || continue
+    printf "☀ %s%%" $(($(cat "$d/brightness") * 100 / $(cat "$d/max_brightness")))
+    exit 0
+done

@@ -1,7 +1,7 @@
 #!/bin/sh
 
 BAT=$(echo /sys/class/power_supply/BAT*)
-[ -d "$BAT" ] || { printf "󰂑 N/A"; exit 0; }
+[ -d "$BAT" ] || exit 0
 
 CHARGE=$(cat "$BAT/capacity")
 STATUS=$(cat "$BAT/status")

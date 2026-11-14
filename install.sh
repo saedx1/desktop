@@ -15,30 +15,6 @@ build() {
 	sudo make -C "$src/$1" install
 }
 
-ask() {
-	printf '%s [%s] ' "$1" "$([ "$2" = y ] && echo Y/n || echo y/N)" >/dev/tty
-	read -r a </dev/tty
-	case ${a:-$2} in [yY]*) return 0 ;; *) return 1 ;; esac
-}
-
-pick_blocks() {
-	cfg="$repo/home/.config/statusbar"
-	extras=""
-	for s in "$cfg"/scripts/*; do
-		grep -qx "${s##*/}" "$cfg/order" || extras="$extras ${s##*/}"
-	done
-	while IFS= read -r line; do
-		case $line in
-		--- | @* | '') printf '%s\n' "$line" ;;
-		*) ask "Show $line in the status bar?" y && printf '%s\n' "$line" ;;
-		esac
-		if [ "$line" = --- ]; then
-			for n in $extras; do ask "Show $n in the status bar?" n && printf '%s\n' "$n"; done
-		fi
-	done <"$cfg/order" >"$1.tmp"
-	mv "$1.tmp" "$1"
-}
-
 if [ $# -gt 0 ]; then
 	for r in "$@"; do build "$r"; done
 	exit 0
@@ -85,7 +61,6 @@ find . -type f | while read -r f; do
 done
 local_bar=${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local
 mkdir -p "$local_bar/scripts" "$local_bar/clicks"
-[ -e "$local_bar/order" ] || pick_blocks "$local_bar/order"
 
 dock=/net/launchpad/plank/docks/dock1/
 dconf write "${dock}theme" "'Transparent'"

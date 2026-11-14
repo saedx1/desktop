@@ -1,9 +1,13 @@
-@center
 ---
 cpu
 memory
+weather
+pkgs
 internet
+wifi_name
+backlight
+audio_level
 battery_level
-prayer1
+prayer
 notifications
 time
