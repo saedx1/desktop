@@ -5,7 +5,7 @@ dev=$(ip route show default 2>/dev/null | awk '/^default/ {print $5; exit}')
 [ -z "$dev" ] && { printf "\003󰖪\004 Offline"; exit 0; }
 
 case "$dev" in
-    w*)         printf "\003󰖩\004 %s" "$(iwgetid -r 2>/dev/null)" ;;
+    w*)         ssid=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | sed -n 's/^yes://p;T;q'); printf "\003󰖩\004${ssid:+ %s}" "$ssid" ;;
     tailscale*) printf "\003󰌾" ;;
     *)          printf "\003󰈀" ;;
 esac
