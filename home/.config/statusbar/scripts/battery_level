@@ -40,7 +40,7 @@ case "$STATUS" in
             *) icon="󰁹" ;;
         esac
         if [ "$CHARGE" -le 20 ]; then
-            printf "\005%s %s%%" "$icon" "$CHARGE"
+            printf "\003%s\004 %s%%" "$icon" "$CHARGE"
         else
             printf "\003%s\004 %s%%" "$icon" "$CHARGE"
         fi

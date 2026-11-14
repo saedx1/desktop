@@ -15,6 +15,5 @@ if [ -r "$STATE" ]; then
 fi
 printf "%s %s\n" "$busy" "$total" > "$STATE"
 
-[ "$pct" -ge 90 ] && color='\005' || color='\006'
-[ "$pct" -ge 70 ] && printf "${color}󰻠 %s%%" "$pct"
+[ "$pct" -ge 70 ] && printf "\003󰻠\004 %s%%" "$pct"
 exit 0

@@ -3,6 +3,6 @@
 
 for d in /sys/class/backlight/*; do
     [ -r "$d/brightness" ] && [ -r "$d/max_brightness" ] || continue
-    printf "☀ %s%%" $(($(cat "$d/brightness") * 100 / $(cat "$d/max_brightness")))
+    printf "\003󰃠\004 %s%%" $(($(cat "$d/brightness") * 100 / $(cat "$d/max_brightness")))
     exit 0
 done

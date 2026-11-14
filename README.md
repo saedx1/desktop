@@ -26,7 +26,7 @@ Then log out and back in. Re-running is safe. Any file it would replace in `$HOM
 
 `status_bar` reads `~/.config/statusbar/order`. Every line names a script in `scripts/`. A `---` line splits the centered part of the bar from the right part.
 
-Every block always shows; scripts print nothing (so hide) when they don't apply, e.g. `battery_level` and `backlight` on a desktop or `wifi_name` without wifi. Per-machine overrides go in `~/.config/statusbar-local/`, which is not in this repo:
+Every block always shows; scripts print nothing (so hide) when they don't apply, e.g. `battery_level` and `backlight` on a desktop. Per-machine overrides go in `~/.config/statusbar-local/`, which is not in this repo:
 
 - `scripts/<name>` and `clicks/<name>` take priority over the repo's.
 

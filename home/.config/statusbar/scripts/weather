@@ -31,7 +31,7 @@ case "$condition" in
     *)                                icon="󰔏" ;;
 esac
 
-output="$icon $temp"
+output=$(printf "\003%s\004 %s" "$icon" "$temp")
 
 mkdir -p "$(dirname "$CACHE")"
 printf "%s" "$output" > "$CACHE"

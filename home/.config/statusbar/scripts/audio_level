@@ -12,4 +12,4 @@ else
     icon="󰕾"
 fi
 pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes && icon="$icon 󰍭"
-printf "%s" "$icon"
+printf "\003%s" "$icon"

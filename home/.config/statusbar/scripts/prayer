@@ -23,5 +23,4 @@ if [ "$mins" -ge 60 ]; then
 else
     left="${mins}m"
 fi
-[ "$mins" -le 15 ] && color='\006' || color='\004'
-printf "\003󱠧${color} %s in %s" "${out%% @ *}" "$left"
+printf "\003󱠧\004 %s in %s" "${out%% @ *}" "$left"

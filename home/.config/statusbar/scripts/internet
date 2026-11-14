@@ -1,11 +1,11 @@
 #!/bin/sh
-# Link state from sysfs + the default route, so no pinging every cycle.
+# Link state from the default route; wifi shows the SSID, so no pinging every cycle.
 
 dev=$(ip route show default 2>/dev/null | awk '/^default/ {print $5; exit}')
-[ -z "$dev" ] && { printf "\005󰖪"; exit 0; }
+[ -z "$dev" ] && { printf "\003󰖪\004 Offline"; exit 0; }
 
 case "$dev" in
-    w*)         printf "\003󰖩" ;;
+    w*)         printf "\003󰖩\004 %s" "$(iwgetid -r 2>/dev/null)" ;;
     tailscale*) printf "\003󰌾" ;;
     *)          printf "\003󰈀" ;;
 esac

@@ -1,8 +1,0 @@
-#!/bin/sh
-# Shows the connected SSID; hidden when the machine has no wifi interface.
-
-for d in /sys/class/net/*/wireless; do
-    [ -d "$d" ] || continue
-    printf "📶 %s" "$(iwgetid -r 2>/dev/null || echo Disconnected)"
-    exit 0
-done

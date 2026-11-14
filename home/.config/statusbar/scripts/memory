@@ -1,4 +1,4 @@
 #!/bin/sh
 
 awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2}
-     END {p = int((t-a)*100/t); if (p >= 70) printf "%s󰍛 %d%%", (p >= 90 ? "\005" : "\006"), p}' /proc/meminfo
+     END {p = int((t-a)*100/t); if (p >= 70) printf "\003󰍛\004 %d%%", p}' /proc/meminfo
