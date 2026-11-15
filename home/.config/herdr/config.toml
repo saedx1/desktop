@@ -56,3 +56,4 @@ name = "terminal"
 
 [ui]
 accent = "#0A84FF"
+copy_on_select = false
