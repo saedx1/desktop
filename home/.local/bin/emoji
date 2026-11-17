@@ -1,0 +1,29 @@
+#!/bin/sh
+# dmenu emoji picker: recents first, then all emoji by name; the pick is copied and typed into the focused window.
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/emoji_recent
+
+all() {
+    python3 -c '
+import emoji
+for ch, d in emoji.EMOJI_DATA.items():
+    names = [d["en"]] + d.get("alias", [])
+    if d["status"] == 2 and "skin_tone" not in names[0]:
+        print(ch, " ".join(n.strip(":").replace("_", " ") for n in names))'
+}
+
+layout=$(setxkbmap -query | awk '/^layout:/ {print $2}')
+if [ "$layout" ] && [ "$layout" != us ]; then
+    setxkbmap us
+    trap 'setxkbmap "$layout"' EXIT
+fi
+
+line=$({ cat "$cache" 2>/dev/null; all; } | awk 'NF && !seen[$1]++' | dmenu -i -l 10 "$@") || exit 0
+pick=${line%% *}
+[ -n "$pick" ] || exit 0
+
+mkdir -p "${cache%/*}"
+{ printf '%s\n' "$line"; cat "$cache" 2>/dev/null; } | awk 'NF && !seen[$1]++ && n++ < 20' > "$cache.new" && mv "$cache.new" "$cache"
+
+printf %s "$pick" | xclip -selection clipboard
+sleep 0.1
+xdotool type --clearmodifiers -- "$pick"

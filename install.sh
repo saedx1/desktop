@@ -35,7 +35,7 @@ dmg_fonts() {
 }
 
 yay -S --needed base-devel git curl jq 7zip libx11 libxinerama libxft fribidi xorg-xsetroot \
-	picom dunst plank dconf sxhkd feh libnotify libpulse brightnessctl python-gobject gtk3 \
+	picom dunst plank dconf sxhkd feh libnotify libpulse brightnessctl python-gobject gtk3 xdotool xclip python-emoji \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \
 	whitesur-gtk-theme whitesur-icon-theme apple_cursor
 

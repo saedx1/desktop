@@ -25,6 +25,9 @@ super + c
 super + slash
     claude_popup
 
+super + e
+    emoji
+
 super + o
     mons && $HOME/.fehbg
 
