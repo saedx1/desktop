@@ -5,13 +5,10 @@
 
 setopt autocd
 
-zstyle :compinstall filename '/home/saedx1/.config/zsh/.zshrc'
-
 autoload -Uz bashcompinit; bashcompinit
 autoload -Uz compinit; compinit
 autoload -z edit-command-line
 
-complete -C 'aws_completer' aws
 
 source /usr/share/fzf/key-bindings.zsh
 source /usr/share/fzf/completion.zsh
@@ -48,35 +45,23 @@ export LC_ALL=en_US.UTF-8
 # █▀█ █▄▄ █ █▀█ ▄█ ██▄ ▄█ #
 ###########################
 
-alias cat="bat"
-alias k="kubectl"
+command -v bat >/dev/null && alias cat="bat"
 alias ls="ls --color=auto"
 alias ll="ls -l"
 alias n="nvim"
-alias tf='terraform'
-alias tfa='tf apply'
-alias tfd='tf destroy'
-alias tfv='tf validate'
-alias tfr='tf refresh'
  
 alias gsu='git status'
 alias ga='git add -u'
 alias gco='git commit'
-alias gcd='git switch develop'
 alias gpu='git push'
 alias gpuu='git push -u origin $(git branch --show-current)'
 alias gpl='git pull'
 alias gd='git diff'
-alias gffp='git flow feature publish'
-alias gffs='git flow feature start'
-alias gfff='git flow feature finish'
 
 alias gwl='git worktree list'
 alias gwa='git worktree add'
 alias gwr='git worktree remove --force'
 alias gwp='git worktree prune'
-
-alias cdd='claude --dangerously-skip-permissions'
 
 
 ###########################
@@ -97,25 +82,12 @@ setopt EXTENDED_HISTORY
 # █▀█ ██▄ █▄▄ █▀▀ ██▄ █▀▄ ▄█ #
 ##############################
 
-func restart_adb() {
-    sudo udevadm control --reload-rules
-    sudo killall udevd
-    adb kill-server
-}
-
-func sync_time() {
-    sudo ntpdate pool.ntp.org
-}
 
 func delete_tag() {
     git tag -d $1
     git push --delete origin $1
 }
 
-func restart_card() {
-    sudo ifconfig $1 0.0.0.0
-    sudo sv restart NetworkManager
-}
 
 func write_progress() {
     watch -d grep -e Dirty: -e Writeback: /proc/meminfo
@@ -170,19 +142,6 @@ bindkey '^[.' insert-last-word
 
 bindkey -s "^f" 'find_and_open\n'
 
-# pnpm
-export PNPM_HOME="/home/saedx1/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/saedx1/google-cloud-sdk/path.zsh.inc' ]; then . '/home/saedx1/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/saedx1/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/saedx1/google-cloud-sdk/completion.zsh.inc'; fi
 
 autoload -Uz add-zsh-hook
 _title_precmd() { print -Pn "\e]0;%~\a" }
@@ -190,3 +149,5 @@ _title_preexec() { print -Pn "\e]0;%~ — "; print -rn -- "${1[1,80]}"; print -n
 add-zsh-hook precmd _title_precmd
 add-zsh-hook preexec _title_preexec
 export NVIM_NOTTYFAST=1  # st does not answer nvim OSC11/DSR bg query (E1568)
+
+[ -f "$ZDOTDIR/local.zsh" ] && . "$ZDOTDIR/local.zsh"

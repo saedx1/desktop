@@ -1,9 +1,10 @@
 #!/bin/sh
-# Builds the dwm status line from ~/.config/statusbar plus per-machine script and click overrides in ~/.config/statusbar-local.
+# Builds the dwm status line from ~/.config/statusbar plus per-machine order, script and click overrides in ~/.config/statusbar-local.
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar"
 LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local"
-ORDER="$CFG/order"
+ORDER="$LOCAL/order"
+[ -f "$ORDER" ] || ORDER="$CFG/order"
 TIMEOUT=5
 INTERVAL=15
 

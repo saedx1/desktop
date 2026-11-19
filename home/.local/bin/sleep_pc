@@ -1,0 +1,4 @@
+#!/bin/sh
+# Locks the screen first, then suspends, so the session is already locked on resume.
+
+exec slock systemctl suspend

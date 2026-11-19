@@ -19,23 +19,11 @@ super + n ; super + j
 super + r
     restart_status_bar
 
-super + c
-    code
-
 super + slash
-    claude_popup
+    command -v claude >/dev/null && claude_popup
 
 super + e
     emoji
-
-super + o
-    mons && $HOME/.fehbg
-
-alt + Shift_L
-    language_switch
-
-shift + Alt_L
-    language_switch
 
 XF86Audio{RaiseVolume,LowerVolume}
     osd vol-{up,down}
@@ -52,7 +40,7 @@ XF86MonBrightness{Up,Down}
 XF86Battery
     osd battery
 
-# F9 on the X1C, the bell/notification key
+# bell/notification key
 XF86Tools
     osd dnd
 
@@ -63,17 +51,12 @@ XF86Favorites
 super + {_,shift + }BackSpace
     dunstctl {close,close-all}
 
-# status bar menu: prayer times, battery health, network, disks, updates
-super + a
-    statusmenu
-
 super + apostrophe
     dunstctl context
 
-# phone pickup/hangup keys (F10/F11), remapped via /etc/udev/hwdb.d/90-thinkpad-phone-keys.hwdb
+# headset profile keys, if your keyboard has phone pickup/hangup keys
 XF86Phone
     osd headset-hfp
 
 XF86Messenger
     osd headset-a2dp
-

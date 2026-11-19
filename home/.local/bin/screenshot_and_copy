@@ -1,0 +1,6 @@
+#!/bin/sh
+# Selects a screen region, saves it to ~/Pictures/Screenshots and copies it to the clipboard.
+
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$dir"
+scrot "$dir/%s.png" -s -e 'xclip -selection clipboard -i "$f" -t image/png'

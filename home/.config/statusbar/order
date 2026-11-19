@@ -2,11 +2,7 @@
 cpu
 memory
 weather
-pkgs
 internet
-backlight
-audio_level
 battery_level
-prayer
 notifications
 time

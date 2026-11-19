@@ -11,7 +11,7 @@ static const int topbar = 1;			/* 0 means bottom bar */
 static const int vertpad = 10;			/* vertical padding of bar */
 static const int sidepad = 20;			/* horizontal padding of bar */
 
-static const char *fonts[] = {"SF Pro Text:medium:pixelsize=14:antialias=true", "Symbols Nerd Font Mono:pixelsize=15:antialias=true", "JetBrains Mono:bold:pixelsize=14:antialias=true:autohint=true", "JoyPixels:pixelsize=14:antialias=true:autohint=true", "Traditional Arabic:bold:pixelsize=22:antialias=true:autohint=true"};
+static const char *fonts[] = {"SF Pro Text:medium:pixelsize=14:antialias=true", "Symbols Nerd Font Mono:pixelsize=15:antialias=true", "JetBrains Mono:bold:pixelsize=14:antialias=true:autohint=true", "JoyPixels:pixelsize=14:antialias=true:autohint=true", "Noto Naskh Arabic:bold:pixelsize=22:antialias=true:autohint=true"};
 static const char colprimary[] = "#FFFFFF";
 static const char colsecondary[] = "#1E1E1E";
 static const char colaccent[] = "#0A84FF"; /* focused window border   */

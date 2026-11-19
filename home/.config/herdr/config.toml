@@ -34,22 +34,22 @@ next_workspace = "alt+j"
 [[keys.command]]
 key = "ctrl+h"
 type = "shell"
-command = "/home/saedx1/.config/herdr/nav.sh left ctrl+h"
+command = "$HOME/.config/herdr/nav.sh left ctrl+h"
 
 [[keys.command]]
 key = "ctrl+j"
 type = "shell"
-command = "/home/saedx1/.config/herdr/nav.sh down ctrl+j"
+command = "$HOME/.config/herdr/nav.sh down ctrl+j"
 
 [[keys.command]]
 key = "ctrl+k"
 type = "shell"
-command = "/home/saedx1/.config/herdr/nav.sh up ctrl+k"
+command = "$HOME/.config/herdr/nav.sh up ctrl+k"
 
 [[keys.command]]
 key = "ctrl+l"
 type = "shell"
-command = "/home/saedx1/.config/herdr/nav.sh right ctrl+l"
+command = "$HOME/.config/herdr/nav.sh right ctrl+l"
 
 [theme]
 name = "terminal"

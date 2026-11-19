@@ -64,7 +64,7 @@ check "no backlight exits 1" "$?" 1
 osd bogus 2>/dev/null
 check "unknown arg exits 2" "$?" 2
 
-bar() { sh "$repo/home/.config/statusbar/scripts/audio_level"; }
+bar() { sh "$repo/home/.config/statusbar/scripts/audio_level" | tr -d '\003'; }
 echo 40 > "$tmp/vol"; echo no > "$tmp/mute"; echo no > "$tmp/mic"
 check "bar on" "$(bar)" "󰕾"
 echo yes > "$tmp/mute"; echo yes > "$tmp/mic"
