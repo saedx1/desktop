@@ -10,7 +10,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 
 - `./install.sh`: full setup (yay packages, SF fonts pulled from Apple DMGs, build dwm and st, symlink dotfiles, plank dconf). Idempotent; replaced files in `$HOME` go to `<file>.bak` (or `.bak.<epoch>` if that exists).
 - `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. Mod+Shift+R restarts dwm in place to load a new build; windows and their tags survive, autostart doesn't rerun.
-- `sh tests/osd.sh`: checks `osd` and the audio block against stubbed `pactl`/`brightnessctl`/`dunstify`.
+- `sh tests/osd.sh`, `sh tests/emoji.sh`, `sh tests/location.sh` (set_location, weather, prayer) and `sh tests/install.sh` (prompts, backups): each runs against stubs in a temp dir.
 - `refresh_status_bar`: redraw the bar now (sends `USR1` to `status_bar`). `restart_status_bar`: restart it.
 
 ## Layout
@@ -23,14 +23,14 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 
 ## Status bar (spans shell and the dwm patch)
 
-- `home/.local/bin/status_bar` loops every 15s (or on `USR1`), reads `~/.config/statusbar/order`, runs each named script from `scripts/` (5s timeout, empty output hides the block) and sets the root window name with `xsetroot`.
+- `home/.local/bin/status_bar` loops every 15s (or on `USR1`), reads `~/.config/statusbar-local/order` (written by `install.sh`'s block prompt) or else `~/.config/statusbar/order`, runs each named script from `scripts/` (5s timeout, empty output hides the block) and sets the root window name with `xsetroot`.
 - Control bytes shared with the dwm patch (`statuswalk` in `dwm.diff`): `\001` starts a block, `\002` splits center from right (written for a `---` line in `order`), `\003`–`\007` switch color (dim, normal, red, orange, blue), and `\010` right after `\001` marks a block with a click script so dwm shows a hand cursor over it. Block scripts emit them themselves; the style is black/white/gray only: a dim icon (`\003`) then normal text (`\004`), no red/orange/blue.
 - Clicks: dwm counts `\001` markers to find the block index and spawns `status_click <index> <button>`. `status_click` maps the index to a name via `$XDG_RUNTIME_DIR/statusbar_blocks` (written by `status_bar` each draw) and execs `clicks/<name> <button>`.
-- Every block always shows; scripts print nothing when not applicable (no battery or backlight). Per-machine overrides live outside the repo in `~/.config/statusbar-local/`: `scripts/<name>` and `clicks/<name>` shadow the repo's.
+- Every block always shows; scripts print nothing when not applicable (no battery or backlight). Per-machine overrides live outside the repo in `~/.config/statusbar-local/`: `scripts/<name>` and `clicks/<name>` shadow the repo's. `location` there (written by `set_location`) feeds `weather` and `salah_times`; with no city set, both blocks hide.
 
 ## Conventions
 
-- `EDITOR`/`TERMINAL`/`BROWSER` in `profile/env` only default when unset; per-machine values go in `~/.config/profile/env.local` (outside the repo). Hardware keys in `sxhkdrc` call `osd`.
+- `EDITOR`/`TERMINAL`/`BROWSER` in `profile/env` only default when unset; per-machine values go in `~/.config/profile/env.local` (outside the repo). Hardware keys in `sxhkdrc` call `osd`. Personal stuff goes in the `*.local` files listed in the README (`env.local`, `zsh/local.zsh`, `xprofile.local`, `sxhkdrc.local`), never in the repo files.
 - Scripts are POSIX `sh` (`#!/bin/sh`), with a one-line header comment saying what the script does.
 - dwm/st C changes follow suckless style (tabs, K&R).
 - Notifications inbox: the `notifications` block counts dunst's history; its click lists it in dmenu, opens the pick's link and removes it (right click clears). Original app actions can't be replayed once dunst closes a notification. Keep OSD/system popups out with `history_ignore` rules in `dunstrc`.

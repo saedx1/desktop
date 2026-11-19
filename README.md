@@ -2,14 +2,31 @@
 
 My Arch + dwm setup with a macOS look.
 
+![desktop](docs/desktop-btop.png)
+
 ## Install
 
+Needs Arch Linux with `yay`, `sudo` and a network connection.
+
 ```sh
-git clone https://github.com/saedx1/desktop ~/repos/desktop
-~/repos/desktop/install.sh
+git clone https://github.com/saedx1/desktop
+cd desktop && ./install.sh
 ```
 
-Then log out and back in. Re-running is safe. Any file it would replace in `$HOME` is moved to `<file>.bak` first.
+The script asks which status bar blocks to show, your city (for weather and prayer times, if you enable them) and units. If a file it wants to link already exists in `$HOME`, it asks before replacing it and saves your copy first as `<file>.bak` in the same folder (`.bak.<epoch>` if that exists). Re-running is safe. Then log out and back in.
+
+## Make it yours
+
+Per-machine settings live outside the repo and are loaded if present:
+
+- `~/.config/profile/env.local`: env vars, `PATH`, `EDITOR`, `TERMINAL`, `BROWSER`.
+- `~/.config/zsh/local.zsh`: your own aliases and functions.
+- `~/.config/x11/xprofile.local`: X startup commands (hardware tweaks, monitors).
+- `~/.config/sxhkd/sxhkdrc.local`: extra key bindings.
+- `~/.fehbg`: your wallpaper (a solid color is used without it).
+- `~/.config/statusbar-local/`: block order, city, units and per-block overrides (see Status bar).
+
+Optional tools the configs use when present: `claude` (popup on `Super+/`) and `herdr` (`~/.config/herdr`).
 
 ## Layout
 
@@ -24,10 +41,15 @@ Then log out and back in. Re-running is safe. Any file it would replace in `$HOM
 
 ## Status bar
 
-`status_bar` reads `~/.config/statusbar/order`. Every line names a script in `scripts/`. A `---` line splits the centered part of the bar from the right part.
+`status_bar` reads `~/.config/statusbar-local/order` (picked during install), falling back to `~/.config/statusbar/order`. Every line names a script in `scripts/`. A `---` line splits the centered part of the bar from the right part.
 
 Every block always shows; scripts print nothing (so hide) when they don't apply, e.g. `battery_level` and `backlight` on a desktop. Per-machine overrides go in `~/.config/statusbar-local/`, which is not in this repo:
 
 - `scripts/<name>` and `clicks/<name>` take priority over the repo's.
+- `location` holds the city for the weather and prayer blocks. Set it with `set_location` (type-ahead picker) or `set_location 'City, Region'`. `units` holds `metric` or `imperial` for the weather block; without it those two blocks stay hidden.
 
 A click runs `clicks/<name>` with the mouse button number. Block output can use `\003` through `\007` to switch color (dim, normal, red, orange, blue).
+
+## License
+
+MIT for my files (see `LICENSE`). The patched suckless programs keep their upstream licenses.
