@@ -1,0 +1,70 @@
+#!/bin/sh
+# "weather bar" prints the bar text, "weather popup" prints conditions by the hour; one cached wttr.in fetch feeds both.
+
+LOC=${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local/location
+UNITS=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local/units" 2>/dev/null)
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_weather.json"
+MAX_AGE=1800
+
+[ -r "$LOC" ] && . "$LOC"
+[ -n "${LOC_LAT:-}" ] && [ -n "${LOC_LON:-}" ] || { [ "$1" = popup ] && echo "Run: set_location 'City'"; exit 0; }
+
+age=$(( $(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || echo 0) ))
+if [ "$age" -ge "$MAX_AGE" ]; then
+    mkdir -p "$(dirname "$CACHE")"
+    curl -sf --max-time 4 "wttr.in/$LOC_LAT,$LOC_LON?format=j1" > "$CACHE.tmp" \
+        && jq -e '.weather and .current_condition' "$CACHE.tmp" >/dev/null 2>&1 && mv "$CACHE.tmp" "$CACHE"
+    rm -f "$CACHE.tmp"
+fi
+[ -s "$CACHE" ] || exit 0
+[ $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -lt 21600 ] || exit 0
+
+case $UNITS in
+imperial) T=F W=Miles WL=mph ;;
+*) T=C W=Kmph WL=km/h ;;
+esac
+
+DEFS='
+    def b: "\u001b[1m" + . + "\u001b[0m";
+    def d: "\u001b[2m" + . + "\u001b[0m";
+    def pad(n): (n - length) as $k | . + (if $k > 0 then " " * $k else "" end);
+    def desc: .weatherDesc[0].value | rtrimstr(" ");
+    def icon: desc | ascii_downcase
+        | if test("thunder") then "󰖓"
+          elif test("snow|blizzard") then "󰖘"
+          elif test("sleet|ice") then "󰖖"
+          elif test("drizzle|light rain|patchy rain") then "󰖗"
+          elif test("rain|shower") then "󰖖"
+          elif test("mist|fog") then "󰖑"
+          elif test("partly") then "󰖕"
+          elif test("cloudy|overcast") then "󰖐"
+          elif test("clear") then "󰖔"
+          elif test("sunny") then "󰖙"
+          else "󰔏" end;
+    def hr: (tonumber / 100 | floor) as $h
+        | (($h % 12) | if . == 0 then 12 else . end | tostring) + (if $h < 12 then " AM" else " PM" end);
+    def rain(p): "󰖗 " + (p + "%" | pad(4));
+'
+
+case "$1" in
+bar)
+    jq -j --arg t "$T" "$DEFS"'.current_condition[0] | .["temp_" + $t] as $v | "\u0003\(icon)\u0004 \(if ($v | tonumber) >= 0 then "+" else "" end)\($v)°\($t)"' "$CACHE" 2>/dev/null
+    ;;
+popup)
+    jq -r --argjson now "$(date +%-H)" --arg city "${LOC_CITY:-}" --arg t "$T" --arg w "$W" --arg wl "$WL" "$DEFS"'
+    (.current_condition[0]) as $c
+    | ("Weather  " | b) + ($city | d),
+      "",
+      "\($c | icon)  \($c["temp_" + $t])°\($t)  \($c | desc)",
+      "󰔏 \($c["FeelsLike" + $t])°\($t)   󰖎 \($c.humidity)%   󰖝 \($c["windspeed" + $w]) \($wl) \($c.winddir16Point)",
+      "",
+      ("Today" | b),
+      (.weather[0].hourly[] | . as $s
+        | "\($s.time | hr | pad(5))  \($s | icon)  \($s["temp" + $t] + "°" + $t | pad(5))  \(rain($s.chanceofrain))  \($s | desc)" as $row
+        | if ($s.time | tonumber / 100 | floor) + 3 <= $now then $row | d else $row end),
+      "",
+      ("Next days" | b),
+      (.weather[1:][] | "\(.date | strptime("%Y-%m-%d") | strftime("%a %d") | pad(6))  \(.hourly[4] | icon)  \("\(.["mintemp" + $t])° / \(.["maxtemp" + $t])°\($t)" | pad(11))  \(rain([.hourly[].chanceofrain | tonumber] | max | tostring))  \(.hourly[4] | desc)")
+    ' "$CACHE" 2>/dev/null
+    ;;
+esac

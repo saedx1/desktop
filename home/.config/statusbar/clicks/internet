@@ -1,5 +1,5 @@
 #!/bin/sh
-# Left click prints the current network, right click opens nmtui.
+# Left click prints the current network.
 
 case "$1" in
 1)
@@ -12,5 +12,4 @@ case "$1" in
     ip=$(ip -4 -br addr show "$dev" | awk '{print $3}')
     printf '\033[1m%s\033[0m\n%s  %s\n' "${name:-$dev}" "$dev" "$ip"
     ;;
-3) exec st -e nmtui ;;
 esac

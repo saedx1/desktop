@@ -1,13 +1,17 @@
 #!/bin/sh
-# Prints today's prayer times as "Name HH:MM" lines, cached per day; SALAH_LAT/LON/METHOD/SCHOOL override the defaults (Elon, NC).
+# Prints today's prayer times as "Name HH:MM" lines, cached per day, for the location saved by set_location; SALAH_METHOD/SCHOOL override the defaults.
+
+LOC=${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local/location
+[ -r "$LOC" ] && . "$LOC"
+[ -n "${LOC_LAT:-}" ] && [ -n "${LOC_LON:-}" ] || exit 1
 
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/salah"
 file="$dir/$(date +%F).json"
 mkdir -p "$dir"
 if ! [ -s "$file" ]; then
     curl -sfLG --max-time 4 "https://api.aladhan.com/v1/timings" \
-        --data-urlencode "latitude=${SALAH_LAT:-36.1035}" \
-        --data-urlencode "longitude=${SALAH_LON:--79.5026}" \
+        --data-urlencode "latitude=$LOC_LAT" \
+        --data-urlencode "longitude=$LOC_LON" \
         --data-urlencode "method=${SALAH_METHOD:-2}" \
         --data-urlencode "school=${SALAH_SCHOOL:-0}" -o "$file.tmp" &&
         jq -e .data.timings "$file.tmp" >/dev/null && mv "$file.tmp" "$file"

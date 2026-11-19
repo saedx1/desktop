@@ -1,15 +1,14 @@
 #!/bin/sh
-# next_salah shells out to python, so cache its raw line and count down from it on every redraw.
+# Notifies once when a prayer time arrives and shows the next prayer with a countdown.
 
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar_prayer"
-MAX_AGE=300
-
+times=$(salah_times 2>/dev/null)
+[ -n "$times" ] || exit 0
 now=$(date +%s)
+hm=$(date +%H:%M)
 
-# Notify once when a prayer time arrives (within 15 min, so a late redraw still fires).
-state="${XDG_CACHE_HOME:-$HOME/.cache}/salah/notified"
-cur=$(salah_times 2>/dev/null | awk -v n="$(date +%H:%M)" '$2 <= n {l = $0} END {print l}')
+cur=$(printf '%s\n' "$times" | awk -v n="$hm" '$2 <= n {l = $0} END {print l}')
 if [ -n "$cur" ]; then
+    state="${XDG_CACHE_HOME:-$HOME/.cache}/salah/notified"
     key="$(date +%F) ${cur%% *}"
     ago=$((now - $(date -d "${cur#* }" +%s)))
     if [ "$ago" -lt 900 ] && [ "$(cat "$state" 2>/dev/null)" != "$key" ]; then
@@ -17,22 +16,19 @@ if [ -n "$cur" ]; then
         notify-send -a Status -u critical "${cur%% *}" "It's time for ${cur%% *} (${cur#* })"
     fi
 fi
-if [ -s "$CACHE" ] && [ $((now - $(stat -c %Y "$CACHE"))) -lt "$MAX_AGE" ]; then
-    out=$(cat "$CACHE")
-else
-    out=$(next_salah 2>/dev/null)
-    [ -n "$out" ] && printf "%s" "$out" > "$CACHE" || out=$(cat "$CACHE" 2>/dev/null)
-fi
-[ -n "$out" ] || exit 0
 
-at=$(date -d "${out#* @ }" +%s) || exit 0
-[ "$at" -lt "$((now - 60))" ] && at=$((at + 86400))
+next=$(printf '%s\n' "$times" | awk -v n="$hm" '$2 > n {print; exit}')
+if [ -n "$next" ]; then
+    at=$(date -d "${next#* }" +%s)
+else
+    next=$(printf '%s\n' "$times" | head -n 1)
+    at=$(($(date -d "${next#* }" +%s) + 86400))
+fi
 mins=$(((at - now + 59) / 60))
-[ "$mins" -lt 0 ] && mins=0
 
 if [ "$mins" -ge 60 ]; then
     left=$(printf "%dh%02d" $((mins / 60)) $((mins % 60)))
 else
     left="${mins}m"
 fi
-printf "\003󱠧\004 %s in %s" "${out%% @ *}" "$left"
+printf "\003󱠧\004 %s in %s" "${next%% *}" "$left"

@@ -1,0 +1,40 @@
+#!/bin/sh
+# Saves a city for the weather and prayer blocks: "set_location 'City[, Region]'", or no argument for a type-ahead picker (needs fzf).
+set -u
+
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/statusbar-local
+
+# Prints "City, Region, Country<TAB>City<TAB>lat<TAB>lon" per match for "City[, Region]".
+search() {
+	name=$(printf '%s' "${1%%,*}" | sed 's/^ *//;s/ *$//')
+	region=$(case $1 in *,*) printf '%s' "${1#*,}" | sed 's/^ *//;s/ *$//' ;; esac)
+	[ -n "$name" ] || return 0
+	curl -sfG --max-time 5 "https://geocoding-api.open-meteo.com/v1/search" \
+		--data-urlencode "name=$name" --data-urlencode count=100 |
+		jq -r --arg q "$region" '.results[]?
+			| select($q == "" or ([.admin1, .country, .country_code] | map((. // "") | ascii_downcase | startswith($q | ascii_downcase)) | any))
+			| [([.name, .admin1, .country] | map(select(. != null and . != "")) | join(", ")), .name, .latitude, .longitude] | @tsv'
+}
+
+save() {
+	mkdir -p "$dir"
+	printf 'LOC_CITY=%s\nLOC_LAT=%s\nLOC_LON=%s\n# %s\n' "$(printf '%s' "$2" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/")" "$3" "$4" "$1" > "$dir/location"
+	rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/statusbar_weather.json "${XDG_CACHE_HOME:-$HOME/.cache}"/salah/*.json
+	echo "saved: $1"
+}
+
+case ${1:-} in
+--search) search "${2:-}"; exit 0 ;;
+'')
+	command -v fzf >/dev/null || { echo "usage: set_location 'City[, Region]' (install fzf for a picker)" >&2; exit 2; }
+	self=$(readlink -f "$0")
+	pick=$(fzf --disabled --prompt 'City> ' --header 'Type a city, optionally ", region"' --delimiter '\t' --with-nth 1 \
+		--bind "change:reload:'$self' --search {q}" </dev/null) || exit 1
+	;;
+*) pick=$(search "$1" | sed -n 1p) ;;
+esac
+[ -n "$pick" ] || { echo "no match for '${1:-}'" >&2; exit 1; }
+IFS='	' read -r label city lat lon <<EOF2
+$pick
+EOF2
+save "$label" "$city" "$lat" "$lon"
