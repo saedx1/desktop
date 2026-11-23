@@ -482,7 +482,7 @@ index ddc8321..86e73f9 100644
  dwm is customized by creating a custom config.h and (re)compiling the source
  code. This keeps it fast, secure and simple.
 diff --git a/dwm.c b/dwm.c
-index 664c527..976ccb1 100644
+index 664c527..2417abc 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -21,6 +21,7 @@
@@ -2550,7 +2550,7 @@ index 664c527..976ccb1 100644
  		die("no fonts could be loaded.");
  	lrpad = drw->fonts->h;
 -	bh = drw->fonts->h + 2;
-+	bh = drw->fonts->h + 2 + user_bh;
++	bh = user_bh ? user_bh : drw->fonts->h + 2;
  	updategeom();
 +	sp = sidepad;
 +	vp = (topbar == 1) ? vertpad : -vertpad;
@@ -3330,10 +3330,10 @@ index 664c527..976ccb1 100644
  }
 diff --git a/layouts.c b/layouts.c
 new file mode 100644
-index 0000000..654fe75
+index 0000000..2748439
 --- /dev/null
 +++ b/layouts.c
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,38 @@
 +void grid(Monitor *m)
 +{
 +	unsigned int i, n, cx, cy, cw, ch, aw, ah, cols, rows;
@@ -3365,14 +3365,10 @@ index 0000000..654fe75
 +
 +void setgaps(const Arg *arg)
 +{
-+	int old = selmon->gappx;
-+
 +	if ((arg->i == 0) || (selmon->gappx + arg->i < 0))
 +		selmon->gappx = 0;
 +	else
 +		selmon->gappx += arg->i;
-+	sp = MAX(0, sp + (int)selmon->gappx - old);
-+	XMoveResizeWindow(dpy, selmon->barwin, selmon->wx + sp, selmon->by + vp, selmon->ww - 2 * sp, bh);
 +	arrange(selmon);
 +	drawbar(selmon);
 +}

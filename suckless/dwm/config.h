@@ -5,13 +5,13 @@
 static const unsigned int borderpx = 0; /* border pixel of windows */
 static const unsigned int gappx = 12;	/* gap pixel between windows */
 static const unsigned int snap = 32;	/* snap pixel */
-static const int user_bh = 24;			/* 0 means that dwm will calculate bar height, >= 1 means dwm will user_bh as bar height */
+static const int user_bh = 26;			/* 0 means that dwm will calculate bar height, >= 1 means dwm will user_bh as bar height */
 static const int showbar = 1;			/* 0 means no bar */
 static const int topbar = 1;			/* 0 means bottom bar */
-static const int vertpad = 10;			/* vertical padding of bar */
-static const int sidepad = 20;			/* horizontal padding of bar */
+static const int vertpad = 0; 			/* vertical padding of bar */
+static const int sidepad = 0; 			/* horizontal padding of bar */
 
-static const char *fonts[] = {"SF Pro Text:medium:pixelsize=14:antialias=true", "Symbols Nerd Font Mono:pixelsize=15:antialias=true", "JetBrains Mono:bold:pixelsize=14:antialias=true:autohint=true", "JoyPixels:pixelsize=14:antialias=true:autohint=true", "Noto Naskh Arabic:bold:pixelsize=22:antialias=true:autohint=true"};
+static const char *fonts[] = {"SF Pro Text:medium:pixelsize=12:antialias=true", "Symbols Nerd Font Mono:pixelsize=13:antialias=true", "JetBrains Mono:bold:pixelsize=14:antialias=true:autohint=true", "JoyPixels:pixelsize=14:antialias=true:autohint=true", "Noto Naskh Arabic:bold:pixelsize=22:antialias=true:autohint=true"};
 static const char colprimary[] = "#FFFFFF";
 static const char colsecondary[] = "#1E1E1E";
 static const char colaccent[] = "#0A84FF"; /* focused window border   */
@@ -26,14 +26,14 @@ static const char *colors[][3] = {
 /* tagging */
 static const char *tags[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
-static const char colbox[] = "#3A3A3C"; /* status block background */
-static const char colboxhover[] = "#545458"; /* status block background on hover */
-static const int statusboxradius = 8; /* corner radius of status blocks */
-static const int statusboxpad = 10; /* horizontal padding inside a status block */
-static const int statusboxgap = 6;  /* space between status blocks */
-static const int statusboxvy = 6;   /* vertical inset of status blocks */
+static const char colbox[] = "#1E1E1E"; /* status block background */
+static const char colboxhover[] = "#3A3A3C"; /* status block background on hover */
+static const int statusboxradius = 5; /* corner radius of status blocks */
+static const int statusboxpad = 8;  /* horizontal padding inside a status block */
+static const int statusboxgap = 0;  /* space between status blocks */
+static const int statusboxvy = 1;   /* vertical inset of status blocks */
 static const int tagpad = 9;        /* horizontal padding around a tag number */
-static const int taginset = 3;      /* gap between the tag group edge and the selected pill */
+static const int taginset = 1;      /* gap between the tag group edge and the selected pill */
 
 static const char *statuscolors[][2] = {
 	{"#8E8E93", colbox}, /* \x03 dim */
