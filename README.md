@@ -32,7 +32,7 @@ Optional tools the configs use when present: `claude` (popup on `Super+/`) and `
 
 - `suckless/<name>/`: `base` is the upstream commit, `<name>.diff` holds my source changes on top of it, and `config.h` is the config. Builds happen in `~/.cache/suckless/<name>`.
 - `home/`: dotfiles, symlinked into `$HOME`. Editing either side edits the repo.
-- dmenu is the stock Arch package. Its colors and font come from the dmenu flags in dwm's `config.h`.
+- dmenu is built from `suckless/dmenu/` like dwm and st. It ranks matches like fzf (same scoring and query syntax: `'exact`, `^prefix`, `suffix$`, `!not`, `a | b`).
 
 ## Changing dwm or st
 

@@ -19,7 +19,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 - Changing dwm/st/dmenu source: edit in `~/.cache/suckless/<name>`, then regenerate the diff with `git -C ~/.cache/suckless/<name> diff -- . ':!config.h' > suckless/<name>/<name>.diff`. Config-only changes go in `suckless/<name>/config.h` directly.
 - `home/`: mirrors `$HOME`; every file is symlinked individually, so editing either side edits the repo. A new file here needs `./install.sh` (or a manual `ln -s`) to appear in `$HOME`.
 - Session start: `~/.config/x11/xinitrc` sources `xprofile` (starts `status_bar`, dunst, picom, sxhkd, etc.) then execs `dwm`. dwm's autostart patch runs `~/.local/share/dwm/autostart.sh`.
-- dmenu is built like dwm and st (`suckless/dmenu/`); its patch centers it on screen, and colors/font live in its `config.h`.
+- dmenu is built like dwm and st (`suckless/dmenu/`); its patch centers it on screen and swaps `match()` for fzf scoring (vendored `fzf.c`/`fzf.h`, ported from telescope-fzf-native with fzf 0.75 bonus rules; ties go to shorter, then earlier, items). Colors/font live in its `config.h`. New files in the cache need `git add -N` before regenerating the diff.
 
 ## Status bar (spans shell and the dwm patch)
 
