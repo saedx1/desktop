@@ -53,3 +53,5 @@ A click runs `clicks/<name>` with the mouse button number. Block output can use 
 ## License
 
 MIT for my files (see `LICENSE`). The patched suckless programs keep their upstream licenses.
+
+Wallpaper: "Color Waves" from [r/wallpaper](https://www.reddit.com/r/wallpaper/comments/11iznh8/color_waves_38402160/). It is not covered by the MIT license; see the post for its source and terms.
