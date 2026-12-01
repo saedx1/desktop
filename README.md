@@ -26,7 +26,7 @@ Per-machine settings live outside the repo and are loaded if present:
 - `~/.fehbg`: your wallpaper (a solid color is used without it).
 - `~/.config/statusbar-local/`: block order, city, units and per-block overrides (see Status bar).
 
-Optional tools the configs use when present: `claude` (popup on `Super+/`) and `herdr` (`~/.config/herdr`).
+Optional tool the configs use when present: `herdr` (`~/.config/herdr`).
 
 ## Layout
 
