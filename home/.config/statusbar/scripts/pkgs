@@ -1,5 +1,0 @@
-#!/bin/sh
-
-n=$(pacman -Qu 2>/dev/null | wc -l)
-m=$(yay -Qu 2>/dev/null | wc -l)
-printf "\003󰏖\004 %s+%s" "$n" "$m"

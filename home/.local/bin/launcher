@@ -1,6 +1,11 @@
 #!/bin/sh
 # dmenu launcher listing recent zsh history above programs; history picks run in an st that waits for a key, programs run detached via an interactive shell.
 
+if [ -e "${XDG_RUNTIME_DIR:-/tmp}/kids_mode" ]; then
+    pgrep -f bin/kids_launcher >/dev/null || exec kids_launcher
+    exit 0
+fi
+
 mark='󰋚 '
 hist=${HISTFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/history}
 

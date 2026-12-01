@@ -19,9 +19,6 @@ super + n ; super + j
 super + r
     restart_status_bar
 
-super + slash
-    command -v claude >/dev/null && claude_popup
-
 super + e
     emoji
 

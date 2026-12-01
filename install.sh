@@ -115,7 +115,7 @@ dmg_fonts() {
 }
 
 yay -S --needed base-devel git curl jq fzf 7zip libx11 libxinerama libxft fribidi xorg-xsetroot \
-	picom dunst plank dconf sxhkd feh libnotify libpulse brightnessctl python-gobject gtk3 xdotool xclip python-emoji \
+	picom dunst sxhkd feh libnotify libpulse brightnessctl python-gobject gtk3 xdotool xclip python-emoji \
 	htop networkmanager bat fd scrot slock papirus-icon-theme noto-fonts \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \
 	whitesur-gtk-theme whitesur-icon-theme apple_cursor
@@ -131,13 +131,6 @@ link_dotfiles
 mkdir -p "$local_bar/scripts" "$local_bar/clicks"
 [ -e "$local_bar/order" ] || pick_blocks "$local_bar/order"
 pick_weather_prayer
-
-dock=/net/launchpad/plank/docks/dock1/
-dconf write "${dock}theme" "'Transparent'"
-dconf write "${dock}hide-mode" "'auto'"
-dconf write "${dock}icon-size" 48
-dconf write "${dock}zoom-enabled" true
-dconf write "${dock}zoom-percent" 150
 
 set_claude_theme
 
