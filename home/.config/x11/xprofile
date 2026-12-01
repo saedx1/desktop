@@ -1,4 +1,7 @@
-if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"; else xsetroot -solid '#1c1c1e'; fi
+wall="$HOME/.local/share/wallpapers/waves.png"
+if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"
+elif [ -f "$wall" ] && command -v feh >/dev/null; then feh --no-fehbg --bg-fill "$wall"
+else xsetroot -solid '#1c1c1e'; fi
 
 status_bar &
 dunst &
