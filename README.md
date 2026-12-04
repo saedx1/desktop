@@ -19,7 +19,7 @@ The script asks which status bar blocks to show, your city (for weather and pray
 
 Per-machine settings live outside the repo and are loaded if present:
 
-- `~/.config/profile/env.local`: env vars, `PATH`, `EDITOR`, `TERMINAL`, `BROWSER`.
+- `~/.config/profile/env.local`: env vars, `PATH`, `EDITOR`, `TERMINAL`, `BROWSER`, `IDLE_LOCK_MINUTES` (default 10, 0 turns idle lock off).
 - `~/.config/zsh/local.zsh`: your own aliases and functions.
 - `~/.config/x11/xprofile.local`: X startup commands (hardware tweaks, monitors).
 - `~/.config/sxhkd/sxhkdrc.local`: extra key bindings.
@@ -33,6 +33,7 @@ Optional tool the configs use when present: `herdr` (`~/.config/herdr`).
 
 - `suckless/<name>/`: `base` is the upstream commit, `<name>.diff` holds my source changes on top of it, and `config.h` is the config. Builds happen in `~/.cache/suckless/<name>`.
 - `home/`: dotfiles, symlinked into `$HOME`. Editing either side edits the repo.
+- slock is built from `suckless/slock/`: wallpaper background plus a centered clock and date. Idle lock runs after `IDLE_LOCK_MINUTES` (see above).
 - dmenu is built from `suckless/dmenu/` like dwm and st. It ranks matches like fzf (same scoring and query syntax: `'exact`, `^prefix`, `suffix$`, `!not`, `a | b`).
 
 ## Changing dwm or st

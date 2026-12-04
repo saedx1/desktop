@@ -7,6 +7,9 @@ super + {Up,Down}
 super + space
     $TERMINAL
 
+super + shift + l
+    slock
+
 super + s
     sleep_pc
 

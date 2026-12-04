@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets up packages, SF fonts, patched dwm, st and dmenu, dotfile symlinks and app themes; "./install.sh dwm" only rebuilds dwm.
+# Sets up packages, SF fonts, patched dwm, st, dmenu and slock, dotfile symlinks and app themes; "./install.sh dwm" only rebuilds dwm (same for st, dmenu, slock).
 set -eu
 
 repo=$(cd "$(dirname "$0")" && pwd)
@@ -116,7 +116,7 @@ dmg_fonts() {
 
 yay -S --needed base-devel git curl jq fzf 7zip libx11 libxinerama libxft fribidi xorg-xsetroot \
 	picom dunst sxhkd feh libnotify libpulse brightnessctl xdotool xclip python-emoji \
-	htop networkmanager bat fd scrot slock papirus-icon-theme noto-fonts \
+	htop networkmanager bat fd scrot xss-lock papirus-icon-theme noto-fonts \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \
 	whitesur-gtk-theme whitesur-icon-theme apple_cursor
 
@@ -126,6 +126,8 @@ dmg_fonts SF-Mono.dmg "$HOME/.local/share/fonts/sf-mono" 'SF-Mono-*.otf'
 build dwm
 build st
 build dmenu
+build slock
+sudo install -Dm644 "$repo/home/.local/share/wallpapers/waves.png" /usr/local/share/slock/lock.png
 
 link_dotfiles
 mkdir -p "$local_bar/scripts" "$local_bar/clicks"
