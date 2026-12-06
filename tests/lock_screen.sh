@@ -40,12 +40,12 @@ bar fail "echo partial; exit 3"
 local_bar weather "echo local-weather"
 
 order battery weather
-lock; check "scripts listed in order, local one shadows the repo one" "$(first)" "$(printf '\357\200\200 17%%|local-weather|')"
+lock; check "scripts share one line, local one shadows the repo one" "$(first)" "$(printf '\357\200\200 17%%    local-weather|')"
 check "info file is world readable" "$(cat "$tmp/mode")" 644
 rm -f "$cfg/statusbar-local/scripts/weather"
 
 order weather empty missing '' '# note' battery
-lock; check "empty, missing, blank and comment entries are skipped" "$(first)" "$(printf '+28C|\357\200\200 17%%|')"
+lock; check "empty, missing, blank and comment entries are skipped, no stray gaps" "$(first)" "$(printf '+28C    \357\200\200 17%%|')"
 
 order noisy
 lock; check "control bytes are stripped" "$(first)" "abcde|"

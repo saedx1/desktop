@@ -18,7 +18,7 @@ render() {
 		[ -x "$script" ] || continue
 		timeout 5 "$script" 2>/dev/null | head -n 1 | tr -d '\000-\010\013-\037'
 		echo
-	done < "$ORDER" | grep . > "$info.new"
+	done < "$ORDER" | grep . | awk 'NR > 1 { printf "    " } { printf "%s", $0 } END { if (NR) print "" }' > "$info.new"
 	chmod 644 "$info.new"
 	mv "$info.new" "$info"
 }
