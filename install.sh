@@ -114,7 +114,7 @@ dmg_fonts() {
 	fc-cache -f "$2"
 }
 
-yay -S --needed base-devel git curl jq fzf 7zip libx11 libxinerama libxft fribidi xorg-xsetroot \
+yay -S --needed base-devel git curl jq fzf 7zip libx11 libxinerama libxft fribidi xorg-xsetroot imlib2 pango \
 	picom dunst sxhkd feh libnotify libpulse brightnessctl xdotool xclip python-emoji \
 	htop networkmanager bat fd scrot xss-lock papirus-icon-theme noto-fonts \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \

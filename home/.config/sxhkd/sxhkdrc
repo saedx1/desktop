@@ -8,7 +8,7 @@ super + space
     $TERMINAL
 
 super + shift + l
-    slock
+    lock_screen
 
 super + s
     sleep_pc

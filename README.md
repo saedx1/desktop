@@ -25,6 +25,7 @@ Per-machine settings live outside the repo and are loaded if present:
 - `~/.config/sxhkd/sxhkdrc.local`: extra key bindings.
 - `~/.screenlayout/<outputs>.sh`: monitor layout for that set of external outputs, e.g. `DP-3-1+DP-3-3.sh` (save one from arandr). `mons` applies it on plug/unplug.
 - `~/.fehbg`: your wallpaper (a solid color is used without it).
+- `~/.config/lockscreen-local/order`: scripts listed on the lock screen.
 - `~/.config/statusbar-local/`: block order, city, units and per-block overrides (see Status bar).
 
 Optional tool the configs use when present: `herdr` (`~/.config/herdr`).
@@ -34,7 +35,7 @@ Optional tool the configs use when present: `herdr` (`~/.config/herdr`).
 - `suckless/<name>/`: `base` is the upstream commit, `<name>.diff` holds my source changes on top of it, and `config.h` is the config. Builds happen in `~/.cache/suckless/<name>`.
 - `home/`: dotfiles, symlinked into `$HOME`. Editing either side edits the repo.
 - `captive_portal` (started from `xprofile`) watches `nmcli monitor` and opens the sign-in page when NetworkManager reports a captive portal. It relies on the connectivity check Arch enables by default.
-- slock is built from `suckless/slock/`: wallpaper background plus a centered clock and date. Idle lock runs after `IDLE_LOCK_MINUTES` (see above).
+- slock is built from `suckless/slock/`: wallpaper background plus a centered clock and date. `lock_screen` (used by the lock key, idle lock and `sleep_pc`) adds one line per status bar script named in `lockscreen/order` (battery, weather, wifi, next prayer by default); override the list in `~/.config/lockscreen-local/order`. Idle lock runs after `IDLE_LOCK_MINUTES` (see above).
 - dmenu is built from `suckless/dmenu/` like dwm and st. It ranks matches like fzf (same scoring and query syntax: `'exact`, `^prefix`, `suffix$`, `!not`, `a | b`).
 
 ## Changing dwm or st

@@ -1,0 +1,29 @@
+#!/bin/sh
+# Runs slock with the lockscreen order's status bar scripts listed under the clock, refreshed while locked.
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+ORDER="$CFG/lockscreen-local/order"
+[ -f "$ORDER" ] || ORDER="$CFG/lockscreen/order"
+
+info=$(mktemp) || exit 1
+chmod 644 "$info"
+trap 'kill "$loop" 2>/dev/null; rm -f "$info" "$info.new"' EXIT
+trap 'exit 143' TERM INT HUP
+
+render() {
+	[ -f "$ORDER" ] || return 0
+	while IFS= read -r f; do
+		case $f in '' | \#*) continue ;; esac
+		script="$CFG/statusbar-local/scripts/$f"
+		[ -x "$script" ] || script="$CFG/statusbar/scripts/$f"
+		[ -x "$script" ] || continue
+		timeout 5 "$script" 2>/dev/null | head -n 1 | tr -d '\000-\010\013-\037'
+		echo
+	done < "$ORDER" | grep . > "$info.new"
+	chmod 644 "$info.new"
+	mv "$info.new" "$info"
+}
+
+render
+( while sleep "${LOCK_REFRESH:-30}"; do render; done ) &
+loop=$!
+SLOCK_INFO=$info slock "$@"

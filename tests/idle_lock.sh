@@ -17,13 +17,13 @@ check() {
 }
 run() { rm -f "$tmp/xset.out" "$tmp/xss.out"; env "$@" sh "$repo/home/.local/bin/idle_lock"; echo "$(cat "$tmp/xset.out" 2>/dev/null)|$(cat "$tmp/xss.out" 2>/dev/null)"; }
 
-check "default is 10 minutes" "$(run -u IDLE_LOCK_MINUTES)" "s 600 0 s noblank|-- slock"
-check "custom minutes" "$(run IDLE_LOCK_MINUTES=5)" "s 300 0 s noblank|-- slock"
+check "default is 10 minutes" "$(run -u IDLE_LOCK_MINUTES)" "s 600 0 s noblank|-- lock_screen"
+check "custom minutes" "$(run IDLE_LOCK_MINUTES=5)" "s 300 0 s noblank|-- lock_screen"
 check "zero disables" "$(run IDLE_LOCK_MINUTES=0)" "|"
-check "empty falls back to default" "$(run IDLE_LOCK_MINUTES=)" "s 600 0 s noblank|-- slock"
-check "negative falls back to default" "$(run IDLE_LOCK_MINUTES=-3)" "s 600 0 s noblank|-- slock"
-check "non-numeric falls back to default" "$(run IDLE_LOCK_MINUTES=abc)" "s 600 0 s noblank|-- slock"
-check "decimal falls back to default" "$(run IDLE_LOCK_MINUTES=1.5)" "s 600 0 s noblank|-- slock"
-check "huge value still computes" "$(run IDLE_LOCK_MINUTES=1440)" "s 86400 0 s noblank|-- slock"
+check "empty falls back to default" "$(run IDLE_LOCK_MINUTES=)" "s 600 0 s noblank|-- lock_screen"
+check "negative falls back to default" "$(run IDLE_LOCK_MINUTES=-3)" "s 600 0 s noblank|-- lock_screen"
+check "non-numeric falls back to default" "$(run IDLE_LOCK_MINUTES=abc)" "s 600 0 s noblank|-- lock_screen"
+check "decimal falls back to default" "$(run IDLE_LOCK_MINUTES=1.5)" "s 600 0 s noblank|-- lock_screen"
+check "huge value still computes" "$(run IDLE_LOCK_MINUTES=1440)" "s 86400 0 s noblank|-- lock_screen"
 
 exit $fail

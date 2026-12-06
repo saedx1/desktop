@@ -1,11 +1,12 @@
 /* user and group to drop privileges to */
 static const char *user  = "nobody";
 static const char *group = "nobody";
-/* clock: strftime formats, font, fixed text and border color, and the translucent panel behind it */
+/* clock: strftime formats, pango fonts, fixed text and border color, and the translucent panel; extra lines come from the file in $SLOCK_INFO */
 static const char *timeformat = "%H:%M";
 static const char *dateformat = "%A, %d %B";
-static const float textsize = 96.0;
-static const char *textfamily = "sans-serif";
+static const char *timefont = "sans-serif Bold 96px";
+static const char *datefont = "sans-serif Bold 30px";
+static const char *infofont = "sans-serif 24px";
 static const double textrgb[3] = { 1.0, 1.0, 1.0 };
 static const double panelrgba[4] = { 0.11, 0.11, 0.12, 0.6 };
 static const double borderwidth = 3.0;

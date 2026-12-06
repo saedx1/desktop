@@ -1,29 +1,32 @@
 diff --git a/config.mk b/config.mk
-index 9fe5bff..20b1823 100644
+index 9fe5bff..c4915d0 100644
 --- a/config.mk
 +++ b/config.mk
-@@ -12,7 +12,7 @@ X11LIB = /usr/X11R6/lib
+@@ -11,8 +11,8 @@ X11INC = /usr/X11R6/include
+ X11LIB = /usr/X11R6/lib
  
  # includes and libs
- INCS = -I. -I/usr/include -I${X11INC}
+-INCS = -I. -I/usr/include -I${X11INC}
 -LIBS = -L/usr/lib -lc -lcrypt -L${X11LIB} -lX11 -lXext -lXrandr
-+LIBS = -L/usr/lib -lc -lcrypt -L${X11LIB} -lX11 -lXext -lXrandr -lImlib2 -lcairo
++INCS = -I. -I/usr/include -I${X11INC} $(shell pkg-config --cflags pangocairo)
++LIBS = -L/usr/lib -lc -lcrypt -L${X11LIB} -lX11 -lXext -lXrandr -lImlib2 $(shell pkg-config --libs pangocairo)
  
  # flags
  CPPFLAGS = -DVERSION=\"${VERSION}\" -D_DEFAULT_SOURCE -DHAVE_SHADOW_H
 diff --git a/slock.c b/slock.c
-index 3cede0f..dca0c87 100644
+index 3cede0f..e1c8c69 100644
 --- a/slock.c
 +++ b/slock.c
-@@ -5,6 +5,7 @@
+@@ -5,6 +5,8 @@
  #endif
  
  #include <ctype.h>
 +#include <cairo/cairo-xlib.h>
++#include <pango/pangocairo.h>
  #include <errno.h>
  #include <grp.h>
  #include <pwd.h>
-@@ -19,7 +20,10 @@
+@@ -19,7 +21,10 @@
  #include <X11/keysym.h>
  #include <X11/Xlib.h>
  #include <X11/Xutil.h>
@@ -35,7 +38,7 @@ index 3cede0f..dca0c87 100644
  #include "arg.h"
  #include "util.h"
  
-@@ -36,6 +40,7 @@ struct lock {
+@@ -36,6 +41,7 @@ struct lock {
  	int screen;
  	Window root, win;
  	Pixmap pmap;
@@ -43,7 +46,7 @@ index 3cede0f..dca0c87 100644
  	unsigned long colors[NUMCOLS];
  };
  
-@@ -45,8 +50,18 @@ struct xrandr {
+@@ -45,8 +51,18 @@ struct xrandr {
  	int errbase;
  };
  
@@ -62,7 +65,7 @@ index 3cede0f..dca0c87 100644
  static void
  die(const char *errstr, ...)
  {
-@@ -124,10 +139,76 @@ gethash(void)
+@@ -124,10 +140,124 @@ gethash(void)
  
  	return hash;
  }
@@ -78,38 +81,86 @@ index 3cede0f..dca0c87 100644
 +}
 +
 +static void
++readinfo(char *buf, size_t n)
++{
++	const char *path = getenv("SLOCK_INFO"), *end;
++	FILE *f;
++	size_t len;
++
++	buf[0] = '\0';
++	if (!path || !(f = fopen(path, "r")))
++		return;
++	len = fread(buf, 1, n - 1, f);
++	fclose(f);
++	buf[len] = '\0';
++	g_utf8_validate(buf, len, &end);
++	buf[end - buf] = '\0';
++	for (len = strlen(buf); len && buf[len - 1] == '\n'; )
++		buf[--len] = '\0';
++}
++
++static PangoLayout *
++mklayout(cairo_t *cr, const char *font, const char *text, int maxw)
++{
++	PangoLayout *l = pango_cairo_create_layout(cr);
++	PangoFontDescription *fd = pango_font_description_from_string(font);
++	int w, h;
++
++	pango_layout_set_font_description(l, fd);
++	pango_font_description_free(fd);
++	pango_layout_set_text(l, text, -1);
++	pango_layout_set_alignment(l, PANGO_ALIGN_CENTER);
++	pango_layout_get_pixel_size(l, &w, &h);
++	if (w > maxw) {
++		pango_layout_set_width(l, maxw * PANGO_SCALE);
++		pango_layout_set_ellipsize(l, PANGO_ELLIPSIZE_END);
++	}
++	return l;
++}
++
++static void
 +refresh(Display *dpy, Window win, int screen, struct tm time, cairo_t *cr, cairo_surface_t *sfc)
 +{
-+	char hm[16], date[64];
-+	cairo_text_extents_t e1, e2;
++	char hm[16], date[64], info[2048];
++	PangoLayout *ls[3];
++	const char *fonts[3] = { timefont, datefont, infofont };
++	const char *texts[3] = { hm, date, info };
++	int sizes[3][2], i, n = 0;
 +	int w = DisplayWidth(dpy, screen), h = DisplayHeight(dpy, screen);
-+	double pad = textsize / 3, base2 = h / 2 + textsize / 2, bw, top, bottom;
++	double pad = 32, gap = 8, bw = 0, bh = 2 * pad, x, y;
 +
 +	strftime(hm, sizeof hm, timeformat, &time);
 +	strftime(date, sizeof date, dateformat, &time);
++	readinfo(info, sizeof info);
 +	XClearWindow(dpy, win);
-+	cairo_select_font_face(cr, textfamily, CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-+	cairo_set_font_size(cr, textsize);
-+	cairo_text_extents(cr, hm, &e1);
-+	cairo_set_font_size(cr, textsize / 3);
-+	cairo_text_extents(cr, date, &e2);
 +
-+	bw = (e1.width > e2.width ? e1.width : e2.width) + 2 * pad;
-+	top = h / 2 - e1.height - pad;
-+	bottom = base2 + e2.height + e2.y_bearing + pad;
-+	panel(cr, (w - bw) / 2, top, bw, bottom - top, pad);
++	for (i = 0; i < 3; i++) {
++		if (!texts[i][0])
++			continue;
++		ls[n] = mklayout(cr, fonts[i], texts[i], w * 4 / 5);
++		pango_layout_get_pixel_size(ls[n], &sizes[n][0], &sizes[n][1]);
++		if (sizes[n][0] > bw)
++			bw = sizes[n][0];
++		bh += sizes[n][1] + (n ? gap : 0);
++		n++;
++	}
++	bw += 2 * pad;
++
++	panel(cr, (w - bw) / 2, (h - bh) / 2, bw, bh, pad);
 +	cairo_set_source_rgba(cr, panelrgba[0], panelrgba[1], panelrgba[2], panelrgba[3]);
 +	cairo_fill_preserve(cr);
 +	cairo_set_source_rgb(cr, textrgb[0], textrgb[1], textrgb[2]);
 +	cairo_set_line_width(cr, borderwidth);
 +	cairo_stroke(cr);
 +
-+	cairo_set_font_size(cr, textsize);
-+	cairo_move_to(cr, (w - e1.width) / 2 - e1.x_bearing, h / 2);
-+	cairo_show_text(cr, hm);
-+	cairo_set_font_size(cr, textsize / 3);
-+	cairo_move_to(cr, (w - e2.width) / 2 - e2.x_bearing, base2);
-+	cairo_show_text(cr, date);
++	y = (h - bh) / 2 + pad;
++	for (i = 0; i < n; i++) {
++		x = (w - sizes[i][0]) / 2;
++		cairo_move_to(cr, x, y);
++		pango_cairo_show_layout(cr, ls[i]);
++		y += sizes[i][1] + gap;
++		g_object_unref(ls[i]);
++	}
 +	cairo_surface_flush(sfc);
 +	XFlush(dpy);
 +}
@@ -140,7 +191,7 @@ index 3cede0f..dca0c87 100644
  {
  	XRRScreenChangeNotifyEvent *rre;
  	char buf[32], passwd[256], *inputhash;
-@@ -193,16 +274,24 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
+@@ -193,16 +323,24 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  			}
  			color = len ? INPUT : ((failure || failonclear) ? FAILED : INIT);
  			if (running && oldc != color) {
@@ -168,7 +219,7 @@ index 3cede0f..dca0c87 100644
  			for (screen = 0; screen < nscreens; screen++) {
  				if (locks[screen]->win == rre->window) {
  					if (rre->rotation == RR_Rotate_90 ||
-@@ -216,6 +305,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
+@@ -216,6 +354,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  					break;
  				}
  			}
@@ -177,7 +228,7 @@ index 3cede0f..dca0c87 100644
  		} else {
  			for (screen = 0; screen < nscreens; screen++)
  				XRaiseWindow(dpy, locks[screen]->win);
-@@ -239,6 +330,17 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -239,6 +379,17 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
  	lock->screen = screen;
  	lock->root = RootWindow(dpy, lock->screen);
  
@@ -195,7 +246,7 @@ index 3cede0f..dca0c87 100644
  	for (i = 0; i < NUMCOLS; i++) {
  		XAllocNamedColor(dpy, DefaultColormap(dpy, lock->screen),
  		                 colorname[i], &color, &dummy);
-@@ -255,6 +357,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -255,6 +406,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
  	                          CopyFromParent,
  	                          DefaultVisual(dpy, lock->screen),
  	                          CWOverrideRedirect | CWBackPixel, &wa);
@@ -204,7 +255,7 @@ index 3cede0f..dca0c87 100644
  	lock->pmap = XCreateBitmapFromData(dpy, lock->win, curs, 8, 8);
  	invisible = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
  	                                &color, &color, 0, 0);
-@@ -347,7 +451,7 @@ main(int argc, char **argv) {
+@@ -347,7 +500,7 @@ main(int argc, char **argv) {
  	errno = 0;
  	if (!crypt("", hash))
  		die("slock: crypt: %s\n", strerror(errno));
@@ -213,7 +264,7 @@ index 3cede0f..dca0c87 100644
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("slock: cannot open display\n");
  
-@@ -359,6 +463,34 @@ main(int argc, char **argv) {
+@@ -359,6 +512,34 @@ main(int argc, char **argv) {
  	if (setuid(duid) < 0)
  		die("slock: setuid: %s\n", strerror(errno));
  
@@ -248,7 +299,7 @@ index 3cede0f..dca0c87 100644
  	/* check for Xrandr support */
  	rr.active = XRRQueryExtension(dpy, &rr.evbase, &rr.errbase);
  
-@@ -390,7 +522,33 @@ main(int argc, char **argv) {
+@@ -390,7 +571,33 @@ main(int argc, char **argv) {
  	}
  
  	/* everything is now blank. Wait for the correct password */

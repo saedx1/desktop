@@ -4,4 +4,4 @@ m=${IDLE_LOCK_MINUTES:-10}
 case $m in '' | *[!0-9]*) m=10 ;; esac
 [ "$m" -gt 0 ] || exit 0
 xset s $((m * 60)) 0 s noblank
-exec xss-lock -- slock
+exec xss-lock -- lock_screen
