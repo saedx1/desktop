@@ -33,6 +33,7 @@ Optional tool the configs use when present: `herdr` (`~/.config/herdr`).
 
 - `suckless/<name>/`: `base` is the upstream commit, `<name>.diff` holds my source changes on top of it, and `config.h` is the config. Builds happen in `~/.cache/suckless/<name>`.
 - `home/`: dotfiles, symlinked into `$HOME`. Editing either side edits the repo.
+- `captive_portal` (started from `xprofile`) watches `nmcli monitor` and opens the sign-in page when NetworkManager reports a captive portal. It relies on the connectivity check Arch enables by default.
 - slock is built from `suckless/slock/`: wallpaper background plus a centered clock and date. Idle lock runs after `IDLE_LOCK_MINUTES` (see above).
 - dmenu is built from `suckless/dmenu/` like dwm and st. It ranks matches like fzf (same scoring and query syntax: `'exact`, `^prefix`, `suffix$`, `!not`, `a | b`).
 

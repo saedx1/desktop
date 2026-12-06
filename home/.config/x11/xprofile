@@ -4,6 +4,7 @@ picom --corner-radius 10 &
 if [ -f "$HOME/.config/sxhkd/sxhkdrc.local" ]; then sxhkd "$HOME/.config/sxhkd/sxhkdrc.local" & else sxhkd & fi
 xset r rate 300 70 &
 idle_lock &
+captive_portal &
 
 command -v pulseaudio >/dev/null && pulseaudio --daemonize
 

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Opens the portal sign-in page in the browser when NetworkManager reports connectivity "portal".
+probe=http://neverssl.com
+last=
+while :; do
+	{ echo; LC_ALL=C nmcli monitor; } | while read -r _; do
+		state=$(LC_ALL=C nmcli -t -f CONNECTIVITY general)
+		if [ "$state" = portal ] && [ "$last" != portal ]; then
+			url=$(curl -s -o /dev/null --max-time 5 -w '%{redirect_url}' "$probe")
+			case $url in http://* | https://*) ;; *) url=$probe ;; esac
+			dunstify -a Network "Captive portal" "Opening the sign-in page"
+			"${BROWSER:-xdg-open}" "$url" &
+		fi
+		last=$state
+	done
+	sleep 5
+done

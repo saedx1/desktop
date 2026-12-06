@@ -10,7 +10,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 
 - `./install.sh`: full setup (yay packages, SF fonts pulled from Apple DMGs, build dwm and st, symlink dotfiles). Idempotent; replaced files in `$HOME` go to `<file>.bak` (or `.bak.<epoch>` if that exists).
 - `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. Mod+Shift+R restarts dwm in place to load a new build; windows and their tags survive, autostart doesn't rerun.
-- `sh tests/osd.sh`, `sh tests/emoji.sh`, `sh tests/idle_lock.sh`, `sh tests/location.sh` (set_location, weather, prayer), `sh tests/mons.sh` (monitor layouts) and `sh tests/install.sh` (prompts, backups): each runs against stubs in a temp dir.
+- `sh tests/osd.sh`, `sh tests/emoji.sh`, `sh tests/idle_lock.sh`, `sh tests/captive_portal.sh`, `sh tests/location.sh` (set_location, weather, prayer), `sh tests/mons.sh` (monitor layouts) and `sh tests/install.sh` (prompts, backups): each runs against stubs in a temp dir.
 - `refresh_status_bar`: redraw the bar now (sends `USR1` to `status_bar`). `restart_status_bar`: restart it.
 
 ## Layout
