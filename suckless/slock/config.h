@@ -1,16 +1,14 @@
 /* user and group to drop privileges to */
 static const char *user  = "nobody";
 static const char *group = "nobody";
-/* clock: strftime formats, font and text color per state (INIT, INPUT, FAILED) */
+/* clock: strftime formats, font, fixed text and border color, and the translucent panel behind it */
 static const char *timeformat = "%H:%M";
 static const char *dateformat = "%A, %d %B";
 static const float textsize = 96.0;
 static const char *textfamily = "sans-serif";
-static const double textrgb[][3] = {
-	{ 1.0, 1.0, 1.0 },
-	{ 0.04, 0.52, 1.0 },
-	{ 1.0, 0.27, 0.23 },
-};
+static const double textrgb[3] = { 1.0, 1.0, 1.0 };
+static const double panelrgba[4] = { 0.11, 0.11, 0.12, 0.6 };
+static const double borderwidth = 3.0;
 
 static const char *colorname[NUMCOLS] = {
 	[INIT] =   "#1c1c1e",     /* after initialization */

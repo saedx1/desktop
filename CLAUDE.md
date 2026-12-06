@@ -16,7 +16,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 ## Layout
 
 - `suckless/<name>/`: `base` pins the upstream commit, `<name>.diff` holds source patches on top of it, `config.h` is the config. `install.sh` clones into `~/.cache/suckless/<name>`, force-checks-out `base`, runs `git clean -fdx`, applies the diff, and symlinks `config.h` in. Any uncommitted edits in the cache that aren't in the diff are wiped on rebuild.
-- slock is built the same way (`suckless/slock/`, pinned to the 1.7 tag). Its patch merges the background-image (Imlib2) and showtime (Cairo) patches and centers a clock and date, tinted per input state. The image must be readable by `nobody`, so `install.sh` copies the wallpaper to `/usr/local/share/slock/lock.png`.
+- slock is built the same way (`suckless/slock/`, pinned to the 1.7 tag). Its patch merges the background-image (Imlib2) and showtime (Cairo) patches and centers a clock and date in a bordered translucent panel with a fixed color. The image must be readable by `nobody`, so `install.sh` copies the wallpaper to `/usr/local/share/slock/lock.png`.
 - Changing dwm/st/dmenu source: edit in `~/.cache/suckless/<name>`, then regenerate the diff with `git -C ~/.cache/suckless/<name> diff -- . ':!config.h' > suckless/<name>/<name>.diff`. Config-only changes go in `suckless/<name>/config.h` directly.
 - `home/`: mirrors `$HOME`; every file is symlinked individually, so editing either side edits the repo. A new file here needs `./install.sh` (or a manual `ln -s`) to appear in `$HOME`.
 - Session start: `~/.config/x11/xinitrc` sources `xprofile` (starts `status_bar`, dunst, picom, sxhkd, etc.) then execs `dwm`. dwm's autostart patch runs `~/.local/share/dwm/autostart.sh` if you create one.

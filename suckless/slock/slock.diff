@@ -12,7 +12,7 @@ index 9fe5bff..20b1823 100644
  # flags
  CPPFLAGS = -DVERSION=\"${VERSION}\" -D_DEFAULT_SOURCE -DHAVE_SHADOW_H
 diff --git a/slock.c b/slock.c
-index 3cede0f..87cc306 100644
+index 3cede0f..dca0c87 100644
 --- a/slock.c
 +++ b/slock.c
 @@ -5,6 +5,7 @@
@@ -23,18 +23,19 @@ index 3cede0f..87cc306 100644
  #include <errno.h>
  #include <grp.h>
  #include <pwd.h>
-@@ -19,7 +20,9 @@
+@@ -19,7 +20,10 @@
  #include <X11/keysym.h>
  #include <X11/Xlib.h>
  #include <X11/Xutil.h>
 -
 +#include <Imlib2.h>
++#include <math.h>
 +#include <pthread.h>
 +#include <time.h>
  #include "arg.h"
  #include "util.h"
  
-@@ -36,6 +39,7 @@ struct lock {
+@@ -36,6 +40,7 @@ struct lock {
  	int screen;
  	Window root, win;
  	Pixmap pmap;
@@ -42,7 +43,7 @@ index 3cede0f..87cc306 100644
  	unsigned long colors[NUMCOLS];
  };
  
-@@ -45,8 +49,19 @@ struct xrandr {
+@@ -45,8 +50,18 @@ struct xrandr {
  	int errbase;
  };
  
@@ -57,34 +58,57 @@ index 3cede0f..87cc306 100644
  #include "config.h"
  
 +Imlib_Image image;
-+static int state;
 +
  static void
  die(const char *errstr, ...)
  {
-@@ -124,10 +139,52 @@ gethash(void)
+@@ -124,10 +139,76 @@ gethash(void)
  
  	return hash;
  }
 +static void
++panel(cairo_t *cr, double x, double y, double w, double h, double r)
++{
++	cairo_new_sub_path(cr);
++	cairo_arc(cr, x + w - r, y + r, r, -M_PI / 2, 0);
++	cairo_arc(cr, x + w - r, y + h - r, r, 0, M_PI / 2);
++	cairo_arc(cr, x + r, y + h - r, r, M_PI / 2, M_PI);
++	cairo_arc(cr, x + r, y + r, r, M_PI, 3 * M_PI / 2);
++	cairo_close_path(cr);
++}
++
++static void
 +refresh(Display *dpy, Window win, int screen, struct tm time, cairo_t *cr, cairo_surface_t *sfc)
 +{
 +	char hm[16], date[64];
-+	cairo_text_extents_t ext;
++	cairo_text_extents_t e1, e2;
 +	int w = DisplayWidth(dpy, screen), h = DisplayHeight(dpy, screen);
++	double pad = textsize / 3, base2 = h / 2 + textsize / 2, bw, top, bottom;
 +
 +	strftime(hm, sizeof hm, timeformat, &time);
 +	strftime(date, sizeof date, dateformat, &time);
 +	XClearWindow(dpy, win);
-+	cairo_set_source_rgb(cr, textrgb[state][0], textrgb[state][1], textrgb[state][2]);
 +	cairo_select_font_face(cr, textfamily, CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
 +	cairo_set_font_size(cr, textsize);
-+	cairo_text_extents(cr, hm, &ext);
-+	cairo_move_to(cr, (w - ext.width) / 2 - ext.x_bearing, h / 2);
++	cairo_text_extents(cr, hm, &e1);
++	cairo_set_font_size(cr, textsize / 3);
++	cairo_text_extents(cr, date, &e2);
++
++	bw = (e1.width > e2.width ? e1.width : e2.width) + 2 * pad;
++	top = h / 2 - e1.height - pad;
++	bottom = base2 + e2.height + e2.y_bearing + pad;
++	panel(cr, (w - bw) / 2, top, bw, bottom - top, pad);
++	cairo_set_source_rgba(cr, panelrgba[0], panelrgba[1], panelrgba[2], panelrgba[3]);
++	cairo_fill_preserve(cr);
++	cairo_set_source_rgb(cr, textrgb[0], textrgb[1], textrgb[2]);
++	cairo_set_line_width(cr, borderwidth);
++	cairo_stroke(cr);
++
++	cairo_set_font_size(cr, textsize);
++	cairo_move_to(cr, (w - e1.width) / 2 - e1.x_bearing, h / 2);
 +	cairo_show_text(cr, hm);
 +	cairo_set_font_size(cr, textsize / 3);
-+	cairo_text_extents(cr, date, &ext);
-+	cairo_move_to(cr, (w - ext.width) / 2 - ext.x_bearing, h / 2 + textsize / 2);
++	cairo_move_to(cr, (w - e2.width) / 2 - e2.x_bearing, base2);
 +	cairo_show_text(cr, date);
 +	cairo_surface_flush(sfc);
 +	XFlush(dpy);
@@ -116,11 +140,9 @@ index 3cede0f..87cc306 100644
  {
  	XRRScreenChangeNotifyEvent *rre;
  	char buf[32], passwd[256], *inputhash;
-@@ -192,17 +249,26 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
- 				break;
+@@ -193,16 +274,24 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  			}
  			color = len ? INPUT : ((failure || failonclear) ? FAILED : INIT);
-+			state = color;
  			if (running && oldc != color) {
 +		        pthread_mutex_lock(&mutex); /*Stop the time refresh thread from interfering*/
  				for (screen = 0; screen < nscreens; screen++) {
@@ -146,7 +168,7 @@ index 3cede0f..87cc306 100644
  			for (screen = 0; screen < nscreens; screen++) {
  				if (locks[screen]->win == rre->window) {
  					if (rre->rotation == RR_Rotate_90 ||
-@@ -216,6 +282,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
+@@ -216,6 +305,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  					break;
  				}
  			}
@@ -155,7 +177,7 @@ index 3cede0f..87cc306 100644
  		} else {
  			for (screen = 0; screen < nscreens; screen++)
  				XRaiseWindow(dpy, locks[screen]->win);
-@@ -239,6 +307,17 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -239,6 +330,17 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
  	lock->screen = screen;
  	lock->root = RootWindow(dpy, lock->screen);
  
@@ -173,7 +195,7 @@ index 3cede0f..87cc306 100644
  	for (i = 0; i < NUMCOLS; i++) {
  		XAllocNamedColor(dpy, DefaultColormap(dpy, lock->screen),
  		                 colorname[i], &color, &dummy);
-@@ -255,6 +334,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -255,6 +357,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
  	                          CopyFromParent,
  	                          DefaultVisual(dpy, lock->screen),
  	                          CWOverrideRedirect | CWBackPixel, &wa);
@@ -182,7 +204,7 @@ index 3cede0f..87cc306 100644
  	lock->pmap = XCreateBitmapFromData(dpy, lock->win, curs, 8, 8);
  	invisible = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
  	                                &color, &color, 0, 0);
-@@ -347,7 +428,7 @@ main(int argc, char **argv) {
+@@ -347,7 +451,7 @@ main(int argc, char **argv) {
  	errno = 0;
  	if (!crypt("", hash))
  		die("slock: crypt: %s\n", strerror(errno));
@@ -191,7 +213,7 @@ index 3cede0f..87cc306 100644
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("slock: cannot open display\n");
  
-@@ -359,6 +440,34 @@ main(int argc, char **argv) {
+@@ -359,6 +463,34 @@ main(int argc, char **argv) {
  	if (setuid(duid) < 0)
  		die("slock: setuid: %s\n", strerror(errno));
  
@@ -226,7 +248,7 @@ index 3cede0f..87cc306 100644
  	/* check for Xrandr support */
  	rr.active = XRRQueryExtension(dpy, &rr.evbase, &rr.errbase);
  
-@@ -390,7 +499,33 @@ main(int argc, char **argv) {
+@@ -390,7 +522,33 @@ main(int argc, char **argv) {
  	}
  
  	/* everything is now blank. Wait for the correct password */
