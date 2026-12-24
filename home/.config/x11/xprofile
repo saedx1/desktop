@@ -11,5 +11,6 @@ xset r rate 300 70 &
 
 command -v pulseaudio >/dev/null && pulseaudio --daemonize
 
-[ -f "$HOME/.screenlayout/main.sh" ] && . "$HOME/.screenlayout/main.sh"
+mons
+mons --watch &
 [ -f "$HOME/.config/x11/xprofile.local" ] && . "$HOME/.config/x11/xprofile.local"

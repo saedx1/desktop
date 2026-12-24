@@ -10,7 +10,7 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 
 - `./install.sh`: full setup (yay packages, SF fonts pulled from Apple DMGs, build dwm and st, symlink dotfiles). Idempotent; replaced files in `$HOME` go to `<file>.bak` (or `.bak.<epoch>` if that exists).
 - `./install.sh dwm` / `./install.sh st`: rebuild and install just that program. Needs sudo for `make install`. Mod+Shift+R restarts dwm in place to load a new build; windows and their tags survive, autostart doesn't rerun.
-- `sh tests/osd.sh`, `sh tests/emoji.sh`, `sh tests/location.sh` (set_location, weather, prayer) and `sh tests/install.sh` (prompts, backups): each runs against stubs in a temp dir.
+- `sh tests/osd.sh`, `sh tests/emoji.sh`, `sh tests/location.sh` (set_location, weather, prayer), `sh tests/mons.sh` (monitor layouts) and `sh tests/install.sh` (prompts, backups): each runs against stubs in a temp dir.
 - `refresh_status_bar`: redraw the bar now (sends `USR1` to `status_bar`). `restart_status_bar`: restart it.
 
 ## Layout
@@ -33,4 +33,5 @@ Personal Arch Linux + dwm desktop with a macOS look, reproducible from one scrip
 - `EDITOR`/`TERMINAL`/`BROWSER` in `profile/env` only default when unset; per-machine values go in `~/.config/profile/env.local` (outside the repo). Hardware keys in `sxhkdrc` call `osd`. Personal stuff goes in the `*.local` files listed in the README (`env.local`, `zsh/local.zsh`, `xprofile.local`, `sxhkdrc.local`), never in the repo files.
 - Scripts are POSIX `sh` (`#!/bin/sh`), with a one-line header comment saying what the script does.
 - dwm/st C changes follow suckless style (tabs, K&R).
+- Monitors: `xprofile` runs `mons` then `mons --watch`, which reruns it on drm udev events. With externals it runs `~/.screenlayout/<outputs joined by +>.sh` (e.g. `DP-3-1+DP-3-3.sh`, saved from arandr) or else chains them left to right with the laptop off; with none it turns the laptop on. It reruns `~/.fehbg` after.
 - Notifications inbox: the `notifications` block counts dunst's history; its click lists it in dmenu, opens the pick's link and removes it (right click clears). Original app actions can't be replayed once dunst closes a notification. Keep OSD/system popups out with `history_ignore` rules in `dunstrc`.

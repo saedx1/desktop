@@ -23,6 +23,7 @@ Per-machine settings live outside the repo and are loaded if present:
 - `~/.config/zsh/local.zsh`: your own aliases and functions.
 - `~/.config/x11/xprofile.local`: X startup commands (hardware tweaks, monitors).
 - `~/.config/sxhkd/sxhkdrc.local`: extra key bindings.
+- `~/.screenlayout/<outputs>.sh`: monitor layout for that set of external outputs, e.g. `DP-3-1+DP-3-3.sh` (save one from arandr). `mons` applies it on plug/unplug.
 - `~/.fehbg`: your wallpaper (a solid color is used without it).
 - `~/.config/statusbar-local/`: block order, city, units and per-block overrides (see Status bar).
 

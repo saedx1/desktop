@@ -1,0 +1,40 @@
+#!/bin/sh
+# Lays out monitors for what is plugged in; `mons --watch` reruns it on every hotplug.
+
+if [ "$1" = --watch ]; then
+	udevadm monitor --udev --subsystem-match=drm | while read -r line; do
+		case $line in
+		UDEV*change*)
+			# Docks fire a burst of events as each output shows up, so wait for the last one.
+			kill "$pending" 2>/dev/null
+			(sleep 2 && "$0") &
+			pending=$!
+			;;
+		esac
+	done
+	exit
+fi
+
+state=$(xrandr --query)
+laptop=$(echo "$state" | awk '/^(eDP|LVDS)/ {print $1; exit}')
+externals=$(echo "$state" | awk '/ connected/ && !/^(eDP|LVDS)/ {print $1}')
+stale=$(echo "$state" | awk '/ disconnected [0-9]/ {printf " --output %s --off", $1}')
+layout="$HOME/.screenlayout/$(echo $externals | tr ' ' +).sh"
+
+if [ -z "$externals" ]; then
+	xrandr --output "$laptop" --auto --primary $stale
+elif [ -f "$layout" ]; then
+	[ -n "$stale" ] && xrandr $stale
+	sh "$layout"
+else
+	args="${laptop:+--output $laptop --off}$stale"
+	prev=
+	for out in $externals; do
+		if [ -z "$prev" ]; then args="$args --output $out --auto --primary"
+		else args="$args --output $out --auto --right-of $prev"; fi
+		prev=$out
+	done
+	xrandr $args
+fi || xrandr --output "$laptop" --auto --primary
+
+[ -x "$HOME/.fehbg" ] && "$HOME/.fehbg"
