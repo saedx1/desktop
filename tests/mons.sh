@@ -9,6 +9,7 @@ fail=0
 
 printf '#!/bin/sh\n[ "$1" = --query ] && cat %s/query || echo "$*" >> %s/calls\n' "$tmp" "$tmp" > "$tmp/xrandr"
 chmod +x "$tmp/xrandr"
+printf '#!/bin/sh\n' > "$tmp/xsetroot"; chmod +x "$tmp/xsetroot"
 PATH=$tmp:$PATH
 export HOME=$tmp
 

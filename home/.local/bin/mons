@@ -37,4 +37,7 @@ else
 	xrandr $args
 fi || xrandr --output "$laptop" --auto --primary
 
-[ -x "$HOME/.fehbg" ] && "$HOME/.fehbg"
+wall="$HOME/.local/share/wallpapers/waves.png"
+if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"
+elif [ -f "$wall" ] && command -v feh >/dev/null; then feh --no-fehbg --bg-fill "$wall"
+else xsetroot -solid '#1c1c1e'; fi
