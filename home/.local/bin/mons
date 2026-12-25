@@ -22,7 +22,13 @@ stale=$(echo "$state" | awk '/ disconnected [0-9]/ {printf " --output %s --off",
 layout="$HOME/.screenlayout/$(echo $externals | tr ' ' +).sh"
 
 if [ -z "$externals" ]; then
-	xrandr --output "$laptop" --auto --primary $stale
+	[ -n "$stale" ] && xrandr $stale
+	# An unplug can leave the panel black with only a cursor until it is restarted.
+	if [ -n "$laptop" ]; then
+		{ [ -z "$stale" ] && echo "$state" | grep -q "^$laptop connected.* [0-9]*x[0-9]*+"; } ||
+			xrandr --output "$laptop" --off
+		xrandr --output "$laptop" --auto --primary
+	fi
 elif [ -f "$layout" ]; then
 	[ -n "$stale" ] && xrandr $stale
 	sh "$layout"
