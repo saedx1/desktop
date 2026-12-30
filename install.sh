@@ -115,7 +115,7 @@ dmg_fonts() {
 }
 
 yay -S --needed base-devel git curl jq fzf 7zip libx11 libxinerama libxft fribidi xorg-xsetroot imlib2 pango \
-	picom dunst sxhkd feh libnotify libpulse brightnessctl xdotool xclip python-emoji \
+	picom dunst sxhkd feh mpv xwinwrap-git xprintidle libnotify libpulse brightnessctl xdotool xclip python-emoji \
 	htop networkmanager bat fd scrot xss-lock papirus-icon-theme noto-fonts \
 	ttf-jetbrains-mono ttf-joypixels ttf-nerd-fonts-symbols-mono \
 	whitesur-gtk-theme whitesur-icon-theme apple_cursor
@@ -130,6 +130,21 @@ build slock
 sudo install -Dm644 "$repo/home/.local/share/wallpapers/waves.png" /usr/local/share/slock/lock.png
 
 link_dotfiles
+aerials="$HOME/.local/share/wallpapers/aerials"
+mkdir -p "$aerials"
+while read -r sum name; do
+	[ -f "$aerials/$name" ] && continue
+	curl -fL -o "$aerials/$name.part" "http://a1.phobos.apple.com/us/r1000/000/Features/atv/AutumnResources/videos/$name" &&
+		echo "$sum  $aerials/$name.part" | sha256sum -c --quiet &&
+		mv "$aerials/$name.part" "$aerials/$name"
+	rm -f "$aerials/$name.part"
+done <<EOF
+8fea2c3219502c182c5cdf5f2a60823ba9e1470695fee09bf50582148caec025 comp_DB_D011_D009_SIGNCMP_v15_6Mbps.mov
+b94e47e9dd595139bf5b2f667a9b48fef60326916ad256a405ba1698325fc607 comp_HK_B005_C011_t9_6M_tag0.mov
+a89acdab0d243af6718f2129af9ab8526d8fb2b67c36500a43b93f7bf041c67b b3-1.mov
+81f7885c6fa16b76fbb417e7d22635de914589e89be7937d9e51627c60c4b6c5 b2-3.mov
+8e013f1aab131a8dbe6c1164e8fef30fc8e0da665bccac006abf6a966d0484d9 b1-4.mov
+EOF
 mkdir -p "$local_bar/scripts" "$local_bar/clicks"
 [ -e "$local_bar/order" ] || pick_blocks "$local_bar/order"
 pick_weather_prayer

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Raises the wallpaper aerials over every window until the first key press or mouse move, then runs lock_screen.
+
+timeout=$(xset q | awk '/timeout:/ {print $2; exit}')
+wins=$(pgrep -af '^mpv --wid=' | grep -o 'wid=0x[0-9a-f]*' | cut -d= -f2)
+# xss-lock also runs this before suspend, when nobody has been idle, so lock right away.
+idle=$(xprintidle 2>/dev/null || echo 0)
+if [ -n "$wins" ] && [ "${timeout:-0}" -gt 0 ] && [ "$idle" -ge $((timeout * 1000 - 2000)) ] && command -v xdotool >/dev/null; then
+	for w in $wins; do xdotool windowraise "$w"; done
+	# Focus the video so a key press can't reach the window under it before slock grabs the keyboard.
+	xdotool windowfocus "$(echo "$wins" | head -1)"
+	# Reset X's own blanking. That zeroes the idle timer too, so input shows as the timer dropping.
+	xset s reset
+	prev=0
+	while sleep 0.2; do
+		now=$(xprintidle)
+		[ "$now" -lt "$prev" ] && break
+		prev=$now
+	done
+fi
+lock_screen &
+sleep 0.3
+for w in $wins; do xdotool windowlower "$w"; done
+wait

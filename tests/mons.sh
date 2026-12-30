@@ -9,9 +9,10 @@ fail=0
 
 printf '#!/bin/sh\n[ "$1" = --query ] && exec cat %s/query\necho "$*" >> %s/calls\n[ "$*" != "$XFAIL" ]\n' "$tmp" "$tmp" > "$tmp/xrandr"
 chmod +x "$tmp/xrandr"
-printf '#!/bin/sh\n' > "$tmp/xsetroot"; chmod +x "$tmp/xsetroot"
+for s in xsetroot pkill; do printf '#!/bin/sh\n' > "$tmp/$s"; chmod +x "$tmp/$s"; done
+printf '#!/bin/sh\nexit 1\n' > "$tmp/pgrep"; chmod +x "$tmp/pgrep"
 PATH=$tmp:$PATH
-export HOME=$tmp
+export HOME=$tmp WALLPAPER_VIDEO=none
 
 check() {
 	if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2' want '$3'"; fail=1; fi

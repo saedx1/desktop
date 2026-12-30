@@ -47,3 +47,15 @@ wall="$HOME/.local/share/wallpapers/waves.png"
 if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"
 elif [ -f "$wall" ] && command -v feh >/dev/null; then feh --no-fehbg --bg-fill "$wall"
 else xsetroot -solid '#1c1c1e'; fi
+
+pkill -x xwinwrap
+pkill -f '^mpv --wid='
+# The new window can get the old one's X id, so let the old mpv exit first.
+while pgrep -f '^mpv --wid=' >/dev/null; do sleep 0.1; done
+video=${WALLPAPER_VIDEO:-$HOME/.local/share/wallpapers/aerials}
+if [ -e "$video" ] && command -v xwinwrap mpv >/dev/null; then
+	xrandr --listmonitors | awk 'NR > 1 { g = $3; gsub(/\/[0-9]+/, "", g); print g }' | while read -r geom; do
+		xwinwrap -g "$geom" -ni -s -st -sp -nf -b -un -ov -fdt -- \
+			mpv --wid=%WID --loop-playlist=inf --shuffle --no-audio --no-osc --no-input-default-bindings --stop-screensaver=no --panscan=1 --hwdec=auto --really-quiet "$video" >/dev/null 2>&1 &
+	done
+fi
