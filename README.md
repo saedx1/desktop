@@ -24,7 +24,7 @@ Per-machine settings live outside the repo and are loaded if present:
 - `~/.config/x11/xprofile.local`: X startup commands (hardware tweaks, monitors).
 - `~/.config/sxhkd/sxhkdrc.local`: extra key bindings.
 - `~/.screenlayout/<outputs>.sh`: monitor layout for that set of external outputs, e.g. `DP-3-1+DP-3-3.sh` (save one from arandr). `mons` applies it on plug/unplug.
-- `~/.fehbg`: your wallpaper (a solid color is used without it). It sits under shuffled Apple TV night aerials (Dubai, Hong Kong, London, New York, San Francisco) played by mpv; set `WALLPAPER_VIDEO` in `env.local` to another video or folder, or to `none` for the still image. After `IDLE_LOCK_MINUTES` the aerials cover the screen, and the first key press or mouse move brings up `lock_screen`.
+- `~/.fehbg`: your wallpaper (a solid color is used without it). It sits under shuffled Apple TV night aerials (Dubai, Hong Kong, London, New York, San Francisco) played by mpv; set `WALLPAPER_VIDEO` in `env.local` to another video or folder, or to `none` for the still image. The lock screen shows the same video behind its clock.
 - `~/.config/lockscreen-local/order`: scripts listed on the lock screen.
 - `~/.config/statusbar-local/`: block order, city, units and per-block overrides (see Status bar).
 

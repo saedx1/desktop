@@ -1,12 +1,19 @@
 #!/bin/sh
-# Runs slock with the lockscreen order's status bar scripts listed under the clock, refreshed while locked.
+# Runs slock with the lockscreen order's status bar scripts listed under the clock, refreshed while locked, over the video wallpaper when it plays.
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 ORDER="$CFG/lockscreen-local/order"
 [ -f "$ORDER" ] || ORDER="$CFG/lockscreen/order"
 
 info=$(mktemp) || exit 1
 chmod 644 "$info"
-trap 'kill "$loop" 2>/dev/null; rm -f "$info" "$info.new"' EXIT
+cleanup() {
+	kill "$loop" "$raiser" 2>/dev/null
+	for w in $wins; do xdotool windowlower "$w"; done
+	[ -n "$unpause" ] && dunstctl set-paused false
+	rm -f "$info" "$info.new"
+}
+loop= raiser= wins= unpause=
+trap cleanup EXIT
 trap 'exit 143' TERM INT HUP
 
 render() {
@@ -24,6 +31,24 @@ render() {
 }
 
 render
+wins=$(pgrep -af '^mpv --wid=' | grep -o 'wid=0x[0-9a-f]*' | cut -d= -f2)
+if [ -n "$wins" ] && pgrep -x picom >/dev/null && command -v xdotool >/dev/null; then
+	# slock turns see-through, so put the video back on top whenever a window maps while locked.
+	export SLOCK_TRANSPARENT=1
+	[ "$(dunstctl is-paused 2>/dev/null)" = false ] && dunstctl set-paused true && unpause=1
+	(
+		seen=-
+		while :; do
+			now=$(xdotool search --onlyvisible --name '' 2>/dev/null | sort)
+			[ "$now" != "$seen" ] && for w in $wins; do xdotool windowraise "$w"; done
+			seen=$now
+			sleep 1
+		done
+	) &
+	raiser=$!
+else
+	wins=
+fi
 ( while sleep "${LOCK_REFRESH:-30}"; do render; done ) &
 loop=$!
 SLOCK_INFO=$info slock "$@"

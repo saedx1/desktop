@@ -103,7 +103,7 @@ static Key keys[] = {
 	/* modifier                     key        function        argument */
 	{MODKEY, XK_p, spawn, {.v = dmenucmd}},
 	{MODKEY, XK_b, togglebar, {0}},
-	{MODKEY | ShiftMask, XK_x, spawn, SHCMD("slock")},
+	{MODKEY | ShiftMask, XK_x, spawn, SHCMD("lock_screen")},
 	{ALTMASK | ShiftMask, XK_Tab, focusstack, {.i = -1}},
 	{ALTMASK, XK_Tab, focusstack, {.i = 1}},
 	{MODKEY, XK_i, incnmaster, {.i = +1}},

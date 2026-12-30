@@ -14,7 +14,7 @@ index 9fe5bff..c4915d0 100644
  # flags
  CPPFLAGS = -DVERSION=\"${VERSION}\" -D_DEFAULT_SOURCE -DHAVE_SHADOW_H
 diff --git a/slock.c b/slock.c
-index 3cede0f..e1c8c69 100644
+index 3cede0f..c2c6689 100644
 --- a/slock.c
 +++ b/slock.c
 @@ -5,6 +5,8 @@
@@ -46,7 +46,7 @@ index 3cede0f..e1c8c69 100644
  	unsigned long colors[NUMCOLS];
  };
  
-@@ -45,8 +51,18 @@ struct xrandr {
+@@ -45,8 +51,21 @@ struct xrandr {
  	int errbase;
  };
  
@@ -61,11 +61,14 @@ index 3cede0f..e1c8c69 100644
  #include "config.h"
  
 +Imlib_Image image;
++/* see-through window, used when $SLOCK_TRANSPARENT is set so the video wallpaper shows */
++static Visual *argbvis;
++static Colormap argbcmap;
 +
  static void
  die(const char *errstr, ...)
  {
-@@ -124,10 +140,124 @@ gethash(void)
+@@ -124,10 +143,124 @@ gethash(void)
  
  	return hash;
  }
@@ -191,7 +194,7 @@ index 3cede0f..e1c8c69 100644
  {
  	XRRScreenChangeNotifyEvent *rre;
  	char buf[32], passwd[256], *inputhash;
-@@ -193,16 +323,24 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
+@@ -193,16 +326,24 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  			}
  			color = len ? INPUT : ((failure || failonclear) ? FAILED : INIT);
  			if (running && oldc != color) {
@@ -203,7 +206,7 @@ index 3cede0f..e1c8c69 100644
 +                                        if (locks[screen]->bgmap)
 +                                                XSetWindowBackgroundPixmap(dpy, locks[screen]->win, locks[screen]->bgmap);
 +                                        else
-+                                                XSetWindowBackground(dpy, locks[screen]->win, locks[screen]->colors[0]);
++                                                XSetWindowBackground(dpy, locks[screen]->win, argbvis ? 0 : locks[screen]->colors[0]);
  					XClearWindow(dpy, locks[screen]->win);
 +                    time_t rawtime;
 +                    time(&rawtime);
@@ -219,7 +222,7 @@ index 3cede0f..e1c8c69 100644
  			for (screen = 0; screen < nscreens; screen++) {
  				if (locks[screen]->win == rre->window) {
  					if (rre->rotation == RR_Rotate_90 ||
-@@ -216,6 +354,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
+@@ -216,6 +357,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
  					break;
  				}
  			}
@@ -228,10 +231,12 @@ index 3cede0f..e1c8c69 100644
  		} else {
  			for (screen = 0; screen < nscreens; screen++)
  				XRaiseWindow(dpy, locks[screen]->win);
-@@ -239,6 +379,17 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -238,6 +381,18 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+ 
  	lock->screen = screen;
  	lock->root = RootWindow(dpy, lock->screen);
- 
++	lock->bgmap = None;
++
 +        if(image)
 +        {
 +            lock->bgmap = XCreatePixmap(dpy, lock->root, DisplayWidth(dpy, lock->screen), DisplayHeight(dpy, lock->screen), DefaultDepth(dpy, lock->screen));
@@ -242,20 +247,34 @@ index 3cede0f..e1c8c69 100644
 +            imlib_render_image_on_drawable(0, 0);
 +            imlib_free_image();
 +        }
-+
+ 
  	for (i = 0; i < NUMCOLS; i++) {
  		XAllocNamedColor(dpy, DefaultColormap(dpy, lock->screen),
- 		                 colorname[i], &color, &dummy);
-@@ -255,6 +406,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+@@ -247,14 +402,19 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
+ 
+ 	/* init */
+ 	wa.override_redirect = 1;
+-	wa.background_pixel = lock->colors[INIT];
++	wa.background_pixel = argbvis ? 0 : lock->colors[INIT];
++	wa.border_pixel = 0;
++	wa.colormap = argbcmap;
+ 	lock->win = XCreateWindow(dpy, lock->root, 0, 0,
+ 	                          DisplayWidth(dpy, lock->screen),
+ 	                          DisplayHeight(dpy, lock->screen),
+-	                          0, DefaultDepth(dpy, lock->screen),
++	                          0, argbvis ? 32 : DefaultDepth(dpy, lock->screen),
  	                          CopyFromParent,
- 	                          DefaultVisual(dpy, lock->screen),
- 	                          CWOverrideRedirect | CWBackPixel, &wa);
+-	                          DefaultVisual(dpy, lock->screen),
+-	                          CWOverrideRedirect | CWBackPixel, &wa);
++	                          argbvis ? argbvis : DefaultVisual(dpy, lock->screen),
++	                          CWOverrideRedirect | CWBackPixel |
++	                          (argbvis ? CWBorderPixel | CWColormap : 0), &wa);
 +        if(lock->bgmap)
 +          XSetWindowBackgroundPixmap(dpy, lock->win, lock->bgmap);
  	lock->pmap = XCreateBitmapFromData(dpy, lock->win, curs, 8, 8);
  	invisible = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
  	                                &color, &color, 0, 0);
-@@ -347,7 +500,7 @@ main(int argc, char **argv) {
+@@ -347,7 +507,7 @@ main(int argc, char **argv) {
  	errno = 0;
  	if (!crypt("", hash))
  		die("slock: crypt: %s\n", strerror(errno));
@@ -264,12 +283,19 @@ index 3cede0f..e1c8c69 100644
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("slock: cannot open display\n");
  
-@@ -359,6 +512,34 @@ main(int argc, char **argv) {
+@@ -359,6 +519,41 @@ main(int argc, char **argv) {
  	if (setuid(duid) < 0)
  		die("slock: setuid: %s\n", strerror(errno));
  
++	XVisualInfo vi;
++	if (getenv("SLOCK_TRANSPARENT") &&
++	    XMatchVisualInfo(dpy, DefaultScreen(dpy), 32, TrueColor, &vi)) {
++		argbvis = vi.visual;
++		argbcmap = XCreateColormap(dpy, RootWindow(dpy, DefaultScreen(dpy)), argbvis, AllocNone);
++	}
++
 +	/* Load picture */
-+        Imlib_Image buffer = imlib_load_image(background_image);
++        Imlib_Image buffer = argbvis ? NULL : imlib_load_image(background_image);
 +	if (buffer) {
 +	imlib_context_set_image(buffer);
 +        int background_image_width = imlib_image_get_width();
@@ -299,7 +325,7 @@ index 3cede0f..e1c8c69 100644
  	/* check for Xrandr support */
  	rr.active = XRRQueryExtension(dpy, &rr.evbase, &rr.errbase);
  
-@@ -390,7 +571,33 @@ main(int argc, char **argv) {
+@@ -390,7 +585,33 @@ main(int argc, char **argv) {
  	}
  
  	/* everything is now blank. Wait for the correct password */
@@ -319,7 +345,7 @@ index 3cede0f..e1c8c69 100644
 +		Drawable win=locks[k]->win;
 +		int screen=locks[k]->screen;
 +		XMapWindow(dpy, win);
-+		surfaces[k]=cairo_xlib_surface_create(dpy, win, DefaultVisual(dpy, screen),DisplayWidth(dpy, screen) , DisplayHeight(dpy, screen));
++		surfaces[k]=cairo_xlib_surface_create(dpy, win, argbvis ? argbvis : DefaultVisual(dpy, screen),DisplayWidth(dpy, screen) , DisplayHeight(dpy, screen));
 +		crs[k]=cairo_create(surfaces[k]);
 +	}
 +	displayData.dpy=dpy;
